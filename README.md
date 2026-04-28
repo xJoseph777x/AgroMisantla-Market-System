@@ -6,8 +6,8 @@
 
 \- `/backend` — API REST ASP.NET Core C#
 
-\- `/frontend` — React + TypeScript
-
+\- `/frontend` — React + TypeScript <--- Talvez no
+ 
 \- `/mobile` — Android Kotlin
 
 \- `/database` — Scripts SQL y migraciones
