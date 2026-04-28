@@ -1,15 +1,41 @@
+# Gradle files
+.gradle/
+build/
+*.apk
+*.aar
+*.class
+*.jar
+*.war
+
+# Android Studio
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
+*.iws
+*.ipr
 .externalNativeBuild
 .cxx
+
+# Local configuration
 local.properties
+gradle.properties
+
+# Generated files
+gen/
+out/
+
+# Misc
+.DS_Store
+*.log
+*.swp
+*.swo
+*~
+
+# Emulator
+.avd/
+
+# Captures
+/captures
+/screencaptures
+
+# Android Profiler
+profiler-agent.jar
