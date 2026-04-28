@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesion - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div class="paginaLogin">
+    <div class="cajaLogin">
+        <div class="tituloLogin">
+            <h1>AgroMisantla</h1>
+            <p>Panel de Administrador</p>
+        </div>
+
+        <div id="alertaError" class="alertaLogin"></div>
+
+        <form id="formularioLogin">
+            <div class="grupoFormulario">
+                <label for="usuario">Usuario</label>
+                <input
+                    type="text"
+                    id="usuario"
+                    name="usuario"
+                    placeholder="Ingrese su usuario"
+                    autocomplete="username"
+                >
+                <div id="errorUsuario" class="mensajeError"></div>
+            </div>
+
+            <div class="grupoFormulario">
+                <label for="contrasena">Contraseña</label>
+                <input
+                    type="password"
+                    id="contrasena"
+                    name="contrasena"
+                    placeholder="Ingrese su contraseña"
+                    autocomplete="current-password"
+                >
+                <div id="errorContrasena" class="mensajeError"></div>
+            </div>
+
+            <button type="submit" class="btnIniciarSesion">Iniciar Sesion</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Redirigir si ya hay sesion activa
+    var sesionActiva = sessionStorage.getItem('adminSesion');
+    if (sesionActiva) {
+        window.location.href = 'dashboard.html';
+    }
+
+    var formulario = document.getElementById('formularioLogin');
+    formulario.addEventListener('submit', function(evento) {
+        evento.preventDefault();
+        manejarLogin();
+    });
+
+    function manejarLogin() {
+        var usuario = document.getElementById('usuario').value.trim();
+        var contrasena = document.getElementById('contrasena').value.trim();
+        var hayError = false;
+
+        // Limpiar errores
+        document.getElementById('errorUsuario').textContent = '';
+        document.getElementById('errorContrasena').textContent = '';
+        document.getElementById('alertaError').className = 'alertaLogin';
+        document.getElementById('alertaError').textContent = '';
+
+        // Validar campos
+        if (usuario === '') {
+            document.getElementById('errorUsuario').textContent = 'El usuario es obligatorio';
+            hayError = true;
+        }
+
+        if (contrasena === '') {
+            document.getElementById('errorContrasena').textContent = 'La contraseña es obligatoria';
+            hayError = true;
+        }
+
+        if (hayError) {
+            return;
+        }
+
+        // Verificar credenciales con el backend
+        var credencialesValidas = validarCredenciales(usuario, contrasena);
+
+        if (credencialesValidas) {
+            var datosAdmin = {
+                nombreUsuario: usuario,
+                nombre: 'Administrador',
+                horaIngreso: new Date().toISOString()
+            };
+            sessionStorage.setItem('adminSesion', JSON.stringify(datosAdmin));
+
+            window.location.href = 'dashboard.html';
+        } else {
+            var alerta = document.getElementById('alertaError');
+            alerta.textContent = 'Usuario o contraseña incorrectos';
+            alerta.className = 'alertaLogin error';
+        }
+    }
+
+    // Temporal: se reemplaza con llamada al backend
+    function validarCredenciales(usuario, contrasena) {
+        if (usuario === 'admin' && contrasena === 'admin123') {
+            return true;
+        }
+        return false;
+    }
+</script>
+
+</body>
+</html>

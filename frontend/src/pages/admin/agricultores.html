@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agricultores - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Barra lateral -->
+    <aside class="barraLateral">
+        <div class="logo">
+            <h2>AgroMisantla</h2>
+            <p>Panel Admin</p>
+        </div>
+        <nav>
+            <a href="dashboard.html">Inicio</a>
+            <a href="agricultores.html" class="activo">Agricultores</a>
+            <a href="publicaciones.html">Publicaciones</a>
+            <a href="reportes.html">Reportes</a>
+            <a href="categorias.html">Categorias</a>
+        </nav>
+        <div class="cerrarSesion">
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenidoPrincipal">
+        <div class="encabezadoPagina">
+            <h1>Gestion de Agricultores</h1>
+            <div class="infoAdmin" id="infoAdmin">Administrador</div>
+        </div>
+
+        <div class="cuerpoContenido">
+
+            <!-- Filtros y boton agregar -->
+            <div class="barraFiltros">
+                <input type="text" id="buscarAgricultor" placeholder="Buscar por nombre o usuario..." style="width: 250px;">
+                <select id="filtroEstado">
+                    <option value="">Todos los estados</option>
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+                <button class="btn btnVerde" onclick="abrirModalAgregar()">+ Agregar Agricultor</button>
+            </div>
+
+            <!-- Tabla de agricultores -->
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Lista de Agricultores</h2>
+                    <span id="contadorAgricultores" style="font-size: 13px; color: #777;">0 agricultores</span>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre completo</th>
+                            <th>Usuario</th>
+                            <th>Correo</th>
+                            <th>Telefono</th>
+                            <th>Fecha registro</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAgricultores">
+                        <tr>
+                            <td colspan="8" class="mensajeVacio">Cargando agricultores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="paginacion" id="paginacion"></div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Modal agregar / editar agricultor -->
+<div class="fondoModal" id="modalAgricultor">
+    <div class="cajaModal grande">
+        <div class="encabezadoModal">
+            <h3 id="tituloModal">Agregar Agricultor</h3>
+            <button class="btnCerrarModal" onclick="cerrarModal()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal">
+            <form id="formularioAgricultor">
+                <input type="hidden" id="idAgricultor">
+
+                <div class="filaFormulario">
+                    <div class="grupoFormulario">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" placeholder="Nombre">
+                        <div id="errorNombre" class="mensajeError"></div>
+                    </div>
+                    <div class="grupoFormulario">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" id="apellido" placeholder="Apellido">
+                        <div id="errorApellido" class="mensajeError"></div>
+                    </div>
+                </div>
+
+                <div class="filaFormulario">
+                    <div class="grupoFormulario">
+                        <label for="correo">Correo electronico</label>
+                        <input type="email" id="correo" placeholder="correo@ejemplo.com">
+                        <div id="errorCorreo" class="mensajeError"></div>
+                    </div>
+                    <div class="grupoFormulario">
+                        <label for="telefono">Telefono</label>
+                        <input type="text" id="telefono" placeholder="555-0000">
+                        <div id="errorTelefono" class="mensajeError"></div>
+                    </div>
+                </div>
+
+                <div class="grupoFormulario">
+                    <label for="direccion">Direccion</label>
+                    <input type="text" id="direccion" placeholder="Municipio / zona">
+                    <div id="errorDireccion" class="mensajeError"></div>
+                </div>
+
+                <div class="filaFormulario">
+                    <div class="grupoFormulario">
+                        <label for="usuarioAgricultor">Usuario</label>
+                        <input type="text" id="usuarioAgricultor" placeholder="Nombre de usuario">
+                        <div id="errorUsuario" class="mensajeError"></div>
+                    </div>
+                    <div class="grupoFormulario" id="grupoContrasena">
+                        <label for="contrasena">Contraseña</label>
+                        <input type="password" id="contrasena" placeholder="Contraseña inicial">
+                        <div id="errorContrasena" class="mensajeError"></div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+        <div class="pieModal">
+            <button class="btn btnGris" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btnVerde" onclick="guardarAgricultor()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ver detalles -->
+<div class="fondoModal" id="modalDetalles">
+    <div class="cajaModal grande">
+        <div class="encabezadoModal">
+            <h3>Detalles del Agricultor</h3>
+            <button class="btnCerrarModal" onclick="cerrarModalDetalles()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal" id="contenidoDetalles">
+        </div>
+        <div class="pieModal">
+            <button class="btn btnGris" onclick="cerrarModalDetalles()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Verificar sesion
+    var sesionGuardada = sessionStorage.getItem('adminSesion');
+    if (!sesionGuardada) {
+        window.location.href = 'login.html';
+    }
+    if (sesionGuardada) {
+        var datosAdmin = JSON.parse(sesionGuardada);
+        document.getElementById('infoAdmin').textContent = 'Bienvenido, ' + datosAdmin.nombre;
+    }
+
+    // Datos de prueba - se reemplazan con llamadas al backend
+    var listaAgricultores = [
+        { id: 1, nombre: 'Carlos', apellido: 'Mendoza', correo: 'carlos.mendoza@example.com', telefono: '555-1001', direccion: 'Municipio San Pedro', usuario: 'cmendoza', fechaRegistro: '2026-04-10', estado: 'activo' },
+        { id: 2, nombre: 'Ana', apellido: 'Lopez', correo: 'ana.lopez@example.com', telefono: '555-1002', direccion: 'Municipio La Paz', usuario: 'alopez', fechaRegistro: '2026-04-15', estado: 'activo' },
+        { id: 3, nombre: 'Juan', apellido: 'Torres', correo: 'jtorres@mail.com', telefono: '555-1003', direccion: 'Municipio El Carmen', usuario: 'jtorres', fechaRegistro: '2026-04-18', estado: 'inactivo' },
+        { id: 4, nombre: 'Maria', apellido: 'Ramos', correo: 'mramos@mail.com', telefono: '555-1004', direccion: 'Municipio San Jose', usuario: 'mramos', fechaRegistro: '2026-04-20', estado: 'activo' }
+    ];
+
+    var modoEdicion = false;
+    var idEnEdicion = null;
+
+    function renderizarTabla(lista) {
+        var tbody = document.getElementById('tablaAgricultores');
+        var html = '';
+
+        document.getElementById('contadorAgricultores').textContent = lista.length + ' agricultores';
+
+        if (lista.length === 0) {
+            html = '<tr><td colspan="8" class="mensajeVacio">No se encontraron agricultores</td></tr>';
+        } else {
+            for (var i = 0; i < lista.length; i++) {
+                var a = lista[i];
+                var claseEstado = a.estado === 'activo' ? 'activo' : 'inactivo';
+                var textoBotonEstado = a.estado === 'activo' ? 'Desactivar' : 'Activar';
+                var claseBotonEstado = a.estado === 'activo' ? 'btnNaranja' : 'btnVerde';
+
+                html += '<tr>';
+                html += '<td>' + a.id + '</td>';
+                html += '<td>' + a.nombre + ' ' + a.apellido + '</td>';
+                html += '<td>' + a.usuario + '</td>';
+                html += '<td>' + a.correo + '</td>';
+                html += '<td>' + a.telefono + '</td>';
+                html += '<td>' + a.fechaRegistro + '</td>';
+                html += '<td><span class="etiquetaEstado ' + claseEstado + '">' + a.estado + '</span></td>';
+                html += '<td>';
+                html += '<button class="btn btnAzul btnPequeno" onclick="verDetalles(' + a.id + ')">Ver</button> ';
+                html += '<button class="btn btnGris btnPequeno" onclick="abrirModalEditar(' + a.id + ')">Editar</button> ';
+                html += '<button class="btn ' + claseBotonEstado + ' btnPequeno" onclick="cambiarEstado(' + a.id + ')">' + textoBotonEstado + '</button> ';
+                html += '<button class="btn btnRojo btnPequeno" onclick="eliminarAgricultor(' + a.id + ')">Eliminar</button>';
+                html += '</td>';
+                html += '</tr>';
+            }
+        }
+
+        tbody.innerHTML = html;
+    }
+
+    function filtrarAgricultores() {
+        var textoBusqueda = document.getElementById('buscarAgricultor').value.toLowerCase();
+        var estadoSeleccionado = document.getElementById('filtroEstado').value;
+
+        var listaFiltrada = listaAgricultores.filter(function(a) {
+            var coincideTexto = (a.nombre + ' ' + a.apellido).toLowerCase().includes(textoBusqueda)
+                || a.usuario.toLowerCase().includes(textoBusqueda);
+            var coincideEstado = estadoSeleccionado === '' || a.estado === estadoSeleccionado;
+            return coincideTexto && coincideEstado;
+        });
+
+        renderizarTabla(listaFiltrada);
+    }
+
+    function abrirModalAgregar() {
+        modoEdicion = false;
+        idEnEdicion = null;
+        document.getElementById('tituloModal').textContent = 'Agregar Agricultor';
+        document.getElementById('formularioAgricultor').reset();
+        document.getElementById('idAgricultor').value = '';
+        document.getElementById('grupoContrasena').style.display = 'block';
+        limpiarErroresModal();
+        document.getElementById('modalAgricultor').classList.add('visible');
+    }
+
+    function abrirModalEditar(id) {
+        var agricultor = listaAgricultores.find(function(a) { return a.id === id; });
+        if (!agricultor) return;
+
+        modoEdicion = true;
+        idEnEdicion = id;
+        document.getElementById('tituloModal').textContent = 'Editar Agricultor';
+        document.getElementById('idAgricultor').value = agricultor.id;
+        document.getElementById('nombre').value = agricultor.nombre;
+        document.getElementById('apellido').value = agricultor.apellido;
+        document.getElementById('correo').value = agricultor.correo;
+        document.getElementById('telefono').value = agricultor.telefono;
+        document.getElementById('direccion').value = agricultor.direccion;
+        document.getElementById('usuarioAgricultor').value = agricultor.usuario;
+        document.getElementById('contrasena').value = '';
+        document.getElementById('grupoContrasena').style.display = 'none';
+        limpiarErroresModal();
+        document.getElementById('modalAgricultor').classList.add('visible');
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalAgricultor').classList.remove('visible');
+    }
+
+    function limpiarErroresModal() {
+        var idsErrores = ['errorNombre', 'errorApellido', 'errorCorreo', 'errorTelefono', 'errorDireccion', 'errorUsuario', 'errorContrasena'];
+        for (var i = 0; i < idsErrores.length; i++) {
+            document.getElementById(idsErrores[i]).textContent = '';
+        }
+    }
+
+    function guardarAgricultor() {
+        limpiarErroresModal();
+        var hayError = false;
+
+        var nombre = document.getElementById('nombre').value.trim();
+        var apellido = document.getElementById('apellido').value.trim();
+        var correo = document.getElementById('correo').value.trim();
+        var telefono = document.getElementById('telefono').value.trim();
+        var direccion = document.getElementById('direccion').value.trim();
+        var usuario = document.getElementById('usuarioAgricultor').value.trim();
+        var contrasena = document.getElementById('contrasena').value.trim();
+
+        if (nombre === '') { document.getElementById('errorNombre').textContent = 'El nombre es obligatorio'; hayError = true; }
+        if (apellido === '') { document.getElementById('errorApellido').textContent = 'El apellido es obligatorio'; hayError = true; }
+        if (correo === '') { document.getElementById('errorCorreo').textContent = 'El correo es obligatorio'; hayError = true; }
+        if (telefono === '') { document.getElementById('errorTelefono').textContent = 'El telefono es obligatorio'; hayError = true; }
+        if (direccion === '') { document.getElementById('errorDireccion').textContent = 'La direccion es obligatoria'; hayError = true; }
+        if (usuario === '') { document.getElementById('errorUsuario').textContent = 'El usuario es obligatorio'; hayError = true; }
+        if (!modoEdicion && contrasena === '') { document.getElementById('errorContrasena').textContent = 'La contraseña es obligatoria'; hayError = true; }
+
+        if (hayError) return;
+
+        // Guardar en el backend
+        if (modoEdicion) {
+            var indice = listaAgricultores.findIndex(function(a) { return a.id === idEnEdicion; });
+            if (indice !== -1) {
+                listaAgricultores[indice].nombre = nombre;
+                listaAgricultores[indice].apellido = apellido;
+                listaAgricultores[indice].correo = correo;
+                listaAgricultores[indice].telefono = telefono;
+                listaAgricultores[indice].direccion = direccion;
+                listaAgricultores[indice].usuario = usuario;
+            }
+            alert('Agricultor actualizado correctamente');
+        } else {
+            var nuevoId = listaAgricultores.length > 0 ? Math.max.apply(null, listaAgricultores.map(function(a) { return a.id; })) + 1 : 1;
+            listaAgricultores.push({
+                id: nuevoId,
+                nombre: nombre,
+                apellido: apellido,
+                correo: correo,
+                telefono: telefono,
+                direccion: direccion,
+                usuario: usuario,
+                fechaRegistro: new Date().toISOString().split('T')[0],
+                estado: 'activo'
+            });
+            alert('Agricultor registrado correctamente. Credenciales: Usuario: ' + usuario + ' / Contraseña: ' + contrasena);
+        }
+
+        cerrarModal();
+        renderizarTabla(listaAgricultores);
+    }
+
+    function cambiarEstado(id) {
+        var agricultor = listaAgricultores.find(function(a) { return a.id === id; });
+        if (!agricultor) return;
+
+        var accion = agricultor.estado === 'activo' ? 'desactivar' : 'activar';
+        if (confirm('¿Desea ' + accion + ' a ' + agricultor.nombre + ' ' + agricultor.apellido + '?')) {
+            // Actualizar estado en el backend
+            agricultor.estado = agricultor.estado === 'activo' ? 'inactivo' : 'activo';
+            renderizarTabla(listaAgricultores);
+        }
+    }
+
+    function eliminarAgricultor(id) {
+        var agricultor = listaAgricultores.find(function(a) { return a.id === id; });
+        if (!agricultor) return;
+
+        if (confirm('¿Esta seguro que desea eliminar a ' + agricultor.nombre + ' ' + agricultor.apellido + '? Esta accion no se puede deshacer.')) {
+            // Eliminar en el backend
+            listaAgricultores = listaAgricultores.filter(function(a) { return a.id !== id; });
+            renderizarTabla(listaAgricultores);
+        }
+    }
+
+    function verDetalles(id) {
+        var agricultor = listaAgricultores.find(function(a) { return a.id === id; });
+        if (!agricultor) return;
+
+        var html = '<table style="width:100%; border-collapse: collapse; font-size: 14px;">';
+        html += '<tr><td style="padding:8px; font-weight:bold; width:40%; color:#555;">Nombre completo:</td><td style="padding:8px;">' + agricultor.nombre + ' ' + agricultor.apellido + '</td></tr>';
+        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Usuario:</td><td style="padding:8px;">' + agricultor.usuario + '</td></tr>';
+        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Correo:</td><td style="padding:8px;">' + agricultor.correo + '</td></tr>';
+        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Telefono:</td><td style="padding:8px;">' + agricultor.telefono + '</td></tr>';
+        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Direccion:</td><td style="padding:8px;">' + agricultor.direccion + '</td></tr>';
+        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Fecha de registro:</td><td style="padding:8px;">' + agricultor.fechaRegistro + '</td></tr>';
+        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Estado:</td><td style="padding:8px;"><span class="etiquetaEstado ' + agricultor.estado + '">' + agricultor.estado + '</span></td></tr>';
+        html += '</table>';
+
+        document.getElementById('contenidoDetalles').innerHTML = html;
+        document.getElementById('modalDetalles').classList.add('visible');
+    }
+
+    function cerrarModalDetalles() {
+        document.getElementById('modalDetalles').classList.remove('visible');
+    }
+
+    function cerrarSesion() {
+        if (confirm('¿Desea cerrar la sesion?')) {
+            sessionStorage.removeItem('adminSesion');
+            window.location.href = 'login.html';
+        }
+    }
+
+    // Escuchar cambios en los filtros
+    document.getElementById('buscarAgricultor').addEventListener('input', filtrarAgricultores);
+    document.getElementById('filtroEstado').addEventListener('change', filtrarAgricultores);
+
+    // Cargar tabla al inicio
+    renderizarTabla(listaAgricultores);
+</script>
+
+</body>
+</html>

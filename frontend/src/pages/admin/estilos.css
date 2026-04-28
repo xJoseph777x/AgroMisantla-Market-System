@@ -1,0 +1,586 @@
+/* estilos.css - Estilos del panel de administrador */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #eeece6;
+    color: #333;
+}
+
+/* ========== LAYOUT ========== */
+
+.contenedor {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ========== BARRA LATERAL ========== */
+
+.barraLateral {
+    width: 210px;
+    background-color: #3b5323;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.barraLateral .logo {
+    padding: 18px 15px;
+    border-bottom: 1px solid #2d3f1a;
+    text-align: center;
+}
+
+.barraLateral .logo h2 {
+    font-size: 17px;
+    font-weight: bold;
+    color: #ccd9b4;
+    letter-spacing: 1px;
+}
+
+.barraLateral .logo p {
+    font-size: 11px;
+    color: #9cb882;
+    margin-top: 3px;
+}
+
+.barraLateral nav {
+    flex: 1;
+    padding: 8px 0;
+}
+
+.barraLateral nav a {
+    display: block;
+    padding: 11px 18px;
+    color: #ccd9b4;
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+}
+
+.barraLateral nav a:hover {
+    background-color: #2d3f1a;
+    color: #f0f0f0;
+    border-left: 3px solid #9cb882;
+}
+
+.barraLateral nav a.activo {
+    background-color: #2d3f1a;
+    color: #f0f0f0;
+    border-left: 3px solid #8fbe5a;
+}
+
+.barraLateral .cerrarSesion {
+    padding: 14px;
+    border-top: 1px solid #2d3f1a;
+}
+
+.barraLateral .cerrarSesion a {
+    display: block;
+    text-align: center;
+    padding: 9px;
+    background-color: #8b2222;
+    color: white;
+    text-decoration: none;
+    border-radius: 2px;
+    font-size: 13px;
+}
+
+.barraLateral .cerrarSesion a:hover {
+    background-color: #6e1a1a;
+}
+
+/* ========== CONTENIDO PRINCIPAL ========== */
+
+.contenidoPrincipal {
+    margin-left: 210px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.encabezadoPagina {
+    background-color: white;
+    padding: 13px 22px;
+    border-bottom: 1px solid #d5d0c5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.encabezadoPagina h1 {
+    font-size: 18px;
+    color: #3b5323;
+}
+
+.encabezadoPagina .infoAdmin {
+    font-size: 12px;
+    color: #777;
+}
+
+.cuerpoContenido {
+    padding: 22px;
+    flex: 1;
+}
+
+/* ========== TARJETAS DE ESTADISTICAS ========== */
+
+.tarjetasEstadisticas {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.tarjeta {
+    background-color: white;
+    border: 1px solid #d5d0c5;
+    border-top: 3px solid #3b5323;
+    padding: 18px;
+    flex: 1;
+    min-width: 150px;
+    text-align: center;
+}
+
+.tarjeta .numeroTarjeta {
+    font-size: 34px;
+    font-weight: bold;
+    color: #3b5323;
+}
+
+.tarjeta .etiquetaTarjeta {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+
+/* ========== TABLAS ========== */
+
+.seccionTabla {
+    background-color: white;
+    border: 1px solid #d5d0c5;
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+
+.encabezadoSeccion {
+    padding: 12px 18px;
+    border-bottom: 1px solid #d5d0c5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f7f5f0;
+}
+
+.encabezadoSeccion h2 {
+    font-size: 15px;
+    color: #333;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.tabla thead {
+    background-color: #f0ede6;
+}
+
+.tabla th {
+    padding: 9px 14px;
+    text-align: left;
+    font-weight: bold;
+    color: #555;
+    border-bottom: 1px solid #d5d0c5;
+}
+
+.tabla td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #eae7e0;
+    color: #333;
+}
+
+.tabla tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla tr:hover {
+    background-color: #f7f5f0;
+}
+
+/* ========== ETIQUETAS DE ESTADO ========== */
+
+.etiquetaEstado {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    border: 1px solid transparent;
+}
+
+.etiquetaEstado.activo {
+    background-color: #edf4e3;
+    color: #3b5323;
+    border-color: #9cb882;
+}
+
+.etiquetaEstado.inactivo {
+    background-color: #f9e8e8;
+    color: #8b2222;
+    border-color: #d4a0a0;
+}
+
+.etiquetaEstado.pendiente {
+    background-color: #fdf5e0;
+    color: #7a5800;
+    border-color: #d4b84a;
+}
+
+.etiquetaEstado.resuelto {
+    background-color: #edf4e3;
+    color: #3b5323;
+    border-color: #9cb882;
+}
+
+.etiquetaEstado.descartado {
+    background-color: #f0f0f0;
+    color: #666;
+    border-color: #bbb;
+}
+
+/* ========== BOTONES ========== */
+
+.btn {
+    padding: 7px 13px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    text-decoration: none;
+    display: inline-block;
+    border-radius: 2px;
+}
+
+.btnVerde {
+    background-color: #3b5323;
+    color: white;
+}
+
+.btnVerde:hover {
+    background-color: #2d3f1a;
+}
+
+.btnRojo {
+    background-color: #8b2222;
+    color: white;
+}
+
+.btnRojo:hover {
+    background-color: #6e1a1a;
+}
+
+.btnAzul {
+    background-color: #1a4f72;
+    color: white;
+}
+
+.btnAzul:hover {
+    background-color: #154060;
+}
+
+.btnGris {
+    background-color: #666;
+    color: white;
+}
+
+.btnGris:hover {
+    background-color: #555;
+}
+
+.btnNaranja {
+    background-color: #8b5a00;
+    color: white;
+}
+
+.btnNaranja:hover {
+    background-color: #6e4700;
+}
+
+.btnPequeno {
+    padding: 4px 9px;
+    font-size: 12px;
+}
+
+/* ========== FILTROS Y BUSQUEDA ========== */
+
+.barraFiltros {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.barraFiltros input,
+.barraFiltros select {
+    padding: 6px 9px;
+    border: 1px solid #bbb;
+    font-size: 13px;
+    color: #333;
+    background-color: white;
+}
+
+.barraFiltros input:focus,
+.barraFiltros select:focus {
+    outline: none;
+    border-color: #3b5323;
+}
+
+/* ========== MODALES ========== */
+
+.fondoModal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.fondoModal.visible {
+    display: flex;
+}
+
+.cajaModal {
+    background-color: white;
+    border: 1px solid #ccc;
+    width: 460px;
+    max-width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.cajaModal.grande {
+    width: 600px;
+}
+
+.encabezadoModal {
+    padding: 13px 18px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f7f5f0;
+}
+
+.encabezadoModal h3 {
+    font-size: 15px;
+    color: #333;
+}
+
+.btnCerrarModal {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #777;
+    line-height: 1;
+}
+
+.btnCerrarModal:hover {
+    color: #333;
+}
+
+.cuerpoModal {
+    padding: 18px;
+}
+
+.pieModal {
+    padding: 13px 18px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ========== FORMULARIOS ========== */
+
+.grupoFormulario {
+    margin-bottom: 13px;
+}
+
+.grupoFormulario label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 4px;
+}
+
+.grupoFormulario input,
+.grupoFormulario select,
+.grupoFormulario textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid #ccc;
+    font-size: 13px;
+    color: #333;
+    border-radius: 0;
+}
+
+.grupoFormulario input:focus,
+.grupoFormulario select:focus,
+.grupoFormulario textarea:focus {
+    outline: none;
+    border-color: #3b5323;
+}
+
+.grupoFormulario textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.filaFormulario {
+    display: flex;
+    gap: 13px;
+}
+
+.filaFormulario .grupoFormulario {
+    flex: 1;
+}
+
+.mensajeError {
+    color: #8b2222;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* ========== PAGINA DE LOGIN ========== */
+
+.paginaLogin {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #e9ede2;
+}
+
+.cajaLogin {
+    background-color: white;
+    padding: 36px 38px;
+    border: 1px solid #c5d4b0;
+    width: 350px;
+}
+
+.cajaLogin .tituloLogin {
+    text-align: center;
+    margin-bottom: 26px;
+    border-bottom: 1px solid #e0e0d8;
+    padding-bottom: 16px;
+}
+
+.cajaLogin .tituloLogin h1 {
+    font-size: 20px;
+    color: #3b5323;
+    letter-spacing: 1px;
+}
+
+.cajaLogin .tituloLogin p {
+    font-size: 12px;
+    color: #777;
+    margin-top: 5px;
+}
+
+.cajaLogin .grupoFormulario label {
+    font-size: 13px;
+}
+
+.cajaLogin .grupoFormulario input {
+    font-size: 14px;
+    padding: 9px;
+}
+
+.btnIniciarSesion {
+    width: 100%;
+    padding: 10px;
+    background-color: #3b5323;
+    color: white;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.btnIniciarSesion:hover {
+    background-color: #2d3f1a;
+}
+
+.alertaLogin {
+    display: none;
+    padding: 9px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    text-align: center;
+    border: 1px solid transparent;
+}
+
+.alertaLogin.error {
+    background-color: #f9e8e8;
+    color: #8b2222;
+    border-color: #d4a0a0;
+    display: block;
+}
+
+/* ========== MENSAJE VACIO ========== */
+
+.mensajeVacio {
+    text-align: center;
+    padding: 28px;
+    color: #999;
+    font-size: 13px;
+    font-style: italic;
+}
+
+/* ========== PAGINACION ========== */
+
+.paginacion {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 10px 14px;
+    border-top: 1px solid #eae7e0;
+    gap: 4px;
+    font-size: 13px;
+    color: #666;
+}
+
+.paginacion button {
+    padding: 3px 9px;
+    border: 1px solid #ccc;
+    background-color: white;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.paginacion button:hover {
+    background-color: #f0ede6;
+}
+
+.paginacion button.paginaActiva {
+    background-color: #3b5323;
+    color: white;
+    border-color: #3b5323;
+}

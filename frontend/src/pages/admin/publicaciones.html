@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicaciones - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Barra lateral -->
+    <aside class="barraLateral">
+        <div class="logo">
+            <h2>AgroMisantla</h2>
+            <p>Panel Admin</p>
+        </div>
+        <nav>
+            <a href="dashboard.html">Inicio</a>
+            <a href="agricultores.html">Agricultores</a>
+            <a href="publicaciones.html" class="activo">Publicaciones</a>
+            <a href="reportes.html">Reportes</a>
+            <a href="categorias.html">Categorias</a>
+        </nav>
+        <div class="cerrarSesion">
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenidoPrincipal">
+        <div class="encabezadoPagina">
+            <h1>Gestion de Publicaciones</h1>
+            <div class="infoAdmin" id="infoAdmin">Administrador</div>
+        </div>
+
+        <div class="cuerpoContenido">
+
+            <!-- Filtros -->
+            <div class="barraFiltros">
+                <input type="text" id="buscarPublicacion" placeholder="Buscar por titulo o agricultor..." style="width: 270px;">
+                <select id="filtroEstadoPublicacion">
+                    <option value="">Todos los estados</option>
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+                <select id="filtroCategoria">
+                    <option value="">Todas las categorias</option>
+                    <option value="Verduras">Verduras</option>
+                    <option value="Frutas">Frutas</option>
+                    <option value="Granos">Granos</option>
+                    <option value="Tuberculos">Tuberculos</option>
+                    <option value="Hierbas">Hierbas</option>
+                </select>
+            </div>
+
+            <!-- Tabla de publicaciones -->
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Lista de Publicaciones</h2>
+                    <span id="contadorPublicaciones" style="font-size: 13px; color: #777;">0 publicaciones</span>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titulo</th>
+                            <th>Agricultor</th>
+                            <th>Categoria</th>
+                            <th>Precio</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPublicaciones">
+                        <tr>
+                            <td colspan="8" class="mensajeVacio">Cargando publicaciones...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="paginacion" id="paginacion"></div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Modal ver detalles de publicacion -->
+<div class="fondoModal" id="modalDetallesPublicacion">
+    <div class="cajaModal grande">
+        <div class="encabezadoModal">
+            <h3>Detalles de la Publicacion</h3>
+            <button class="btnCerrarModal" onclick="cerrarModalDetalles()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal" id="contenidoDetallesPublicacion">
+        </div>
+        <div class="pieModal">
+            <button class="btn btnGris" onclick="cerrarModalDetalles()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Verificar sesion
+    var sesionGuardada = sessionStorage.getItem('adminSesion');
+    if (!sesionGuardada) {
+        window.location.href = 'login.html';
+    }
+    if (sesionGuardada) {
+        var datosAdmin = JSON.parse(sesionGuardada);
+        document.getElementById('infoAdmin').textContent = 'Bienvenido, ' + datosAdmin.nombre;
+    }
+
+    // Datos de prueba - se reemplazan con llamadas al backend
+    var listaPublicaciones = [
+        { id: 1, titulo: 'Tomates frescos del campo', agricultor: 'Carlos Mendoza', categoria: 'Verduras', precio: 15.00, unidad: 'libra', descripcion: 'Tomates cultivados sin pesticidas, cosecha del dia.', fecha: '2026-04-20', estado: 'activo' },
+        { id: 2, titulo: 'Mangos maduros', agricultor: 'Ana Lopez', categoria: 'Frutas', precio: 20.00, unidad: 'docena', descripcion: 'Mangos dulces de temporada, variedad Tommy.', fecha: '2026-04-21', estado: 'activo' },
+        { id: 3, titulo: 'Maiz blanco', agricultor: 'Juan Torres', categoria: 'Granos', precio: 8.00, unidad: 'libra', descripcion: 'Maiz blanco criollo, secado al sol.', fecha: '2026-04-19', estado: 'inactivo' },
+        { id: 4, titulo: 'Papas medianas', agricultor: 'Maria Ramos', categoria: 'Tuberculos', precio: 12.00, unidad: 'libra', descripcion: 'Papas frescas recien cosechadas.', fecha: '2026-04-22', estado: 'activo' },
+        { id: 5, titulo: 'Cilantro fresco', agricultor: 'Carlos Mendoza', categoria: 'Hierbas', precio: 5.00, unidad: 'manojo', descripcion: 'Cilantro organico, sin quimicos.', fecha: '2026-04-23', estado: 'activo' }
+    ];
+
+    function renderizarTablaPublicaciones(lista) {
+        var tbody = document.getElementById('tablaPublicaciones');
+        var html = '';
+
+        document.getElementById('contadorPublicaciones').textContent = lista.length + ' publicaciones';
+
+        if (lista.length === 0) {
+            html = '<tr><td colspan="8" class="mensajeVacio">No se encontraron publicaciones</td></tr>';
+        } else {
+            for (var i = 0; i < lista.length; i++) {
+                var p = lista[i];
+                var claseEstado = p.estado === 'activo' ? 'activo' : 'inactivo';
+                var textoBotonEstado = p.estado === 'activo' ? 'Desactivar' : 'Activar';
+                var claseBotonEstado = p.estado === 'activo' ? 'btnNaranja' : 'btnVerde';
+
+                html += '<tr>';
+                html += '<td>' + p.id + '</td>';
+                html += '<td>' + p.titulo + '</td>';
+                html += '<td>' + p.agricultor + '</td>';
+                html += '<td>' + p.categoria + '</td>';
+                html += '<td>Q' + p.precio.toFixed(2) + ' / ' + p.unidad + '</td>';
+                html += '<td>' + p.fecha + '</td>';
+                html += '<td><span class="etiquetaEstado ' + claseEstado + '">' + p.estado + '</span></td>';
+                html += '<td>';
+                html += '<button class="btn btnAzul btnPequeno" onclick="verDetallesPublicacion(' + p.id + ')">Ver</button> ';
+                html += '<button class="btn ' + claseBotonEstado + ' btnPequeno" onclick="cambiarEstadoPublicacion(' + p.id + ')">' + textoBotonEstado + '</button> ';
+                html += '<button class="btn btnRojo btnPequeno" onclick="eliminarPublicacion(' + p.id + ')">Eliminar</button>';
+                html += '</td>';
+                html += '</tr>';
+            }
+        }
+
+        tbody.innerHTML = html;
+    }
+
+    function filtrarPublicaciones() {
+        var textoBusqueda = document.getElementById('buscarPublicacion').value.toLowerCase();
+        var estadoSeleccionado = document.getElementById('filtroEstadoPublicacion').value;
+        var categoriaSeleccionada = document.getElementById('filtroCategoria').value;
+
+        var listaFiltrada = listaPublicaciones.filter(function(p) {
+            var coincideTexto = p.titulo.toLowerCase().includes(textoBusqueda)
+                || p.agricultor.toLowerCase().includes(textoBusqueda);
+            var coincideEstado = estadoSeleccionado === '' || p.estado === estadoSeleccionado;
+            var coincideCategoria = categoriaSeleccionada === '' || p.categoria === categoriaSeleccionada;
+            return coincideTexto && coincideEstado && coincideCategoria;
+        });
+
+        renderizarTablaPublicaciones(listaFiltrada);
+    }
+
+    function cambiarEstadoPublicacion(id) {
+        var publicacion = listaPublicaciones.find(function(p) { return p.id === id; });
+        if (!publicacion) return;
+
+        var accion = publicacion.estado === 'activo' ? 'desactivar' : 'activar';
+        if (confirm('¿Desea ' + accion + ' la publicacion "' + publicacion.titulo + '"?')) {
+            // Actualizar estado en el backend
+            publicacion.estado = publicacion.estado === 'activo' ? 'inactivo' : 'activo';
+            filtrarPublicaciones();
+        }
+    }
+
+    function eliminarPublicacion(id) {
+        var publicacion = listaPublicaciones.find(function(p) { return p.id === id; });
+        if (!publicacion) return;
+
+        if (confirm('¿Esta seguro que desea eliminar la publicacion "' + publicacion.titulo + '"? Esta accion no se puede deshacer.')) {
+            // Eliminar en el backend
+            listaPublicaciones = listaPublicaciones.filter(function(p) { return p.id !== id; });
+            filtrarPublicaciones();
+        }
+    }
+
+    function verDetallesPublicacion(id) {
+        var publicacion = listaPublicaciones.find(function(p) { return p.id === id; });
+        if (!publicacion) return;
+
+        var html = '<table style="width:100%; border-collapse: collapse; font-size: 14px;">';
+        html += '<tr><td style="padding:8px; font-weight:bold; width:35%; color:#555;">Titulo:</td><td style="padding:8px;">' + publicacion.titulo + '</td></tr>';
+        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Agricultor:</td><td style="padding:8px;">' + publicacion.agricultor + '</td></tr>';
+        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Categoria:</td><td style="padding:8px;">' + publicacion.categoria + '</td></tr>';
+        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Precio:</td><td style="padding:8px;">Q' + publicacion.precio.toFixed(2) + ' por ' + publicacion.unidad + '</td></tr>';
+        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Descripcion:</td><td style="padding:8px;">' + publicacion.descripcion + '</td></tr>';
+        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Fecha:</td><td style="padding:8px;">' + publicacion.fecha + '</td></tr>';
+        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Estado:</td><td style="padding:8px;"><span class="etiquetaEstado ' + publicacion.estado + '">' + publicacion.estado + '</span></td></tr>';
+        html += '</table>';
+
+        document.getElementById('contenidoDetallesPublicacion').innerHTML = html;
+        document.getElementById('modalDetallesPublicacion').classList.add('visible');
+    }
+
+    function cerrarModalDetalles() {
+        document.getElementById('modalDetallesPublicacion').classList.remove('visible');
+    }
+
+    function cerrarSesion() {
+        if (confirm('¿Desea cerrar la sesion?')) {
+            sessionStorage.removeItem('adminSesion');
+            window.location.href = 'login.html';
+        }
+    }
+
+    // Escuchar cambios en filtros
+    document.getElementById('buscarPublicacion').addEventListener('input', filtrarPublicaciones);
+    document.getElementById('filtroEstadoPublicacion').addEventListener('change', filtrarPublicaciones);
+    document.getElementById('filtroCategoria').addEventListener('change', filtrarPublicaciones);
+
+    // Cargar tabla al inicio
+    renderizarTablaPublicaciones(listaPublicaciones);
+</script>
+
+</body>
+</html>
