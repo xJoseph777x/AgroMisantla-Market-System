@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal</title>
+    <link rel="stylesheet" href="../estilos/estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Barra lateral -->
+    <aside class="barraLateral">
+        <div class="logo">
+            <h2>AgroMisantla</h2>
+            <p>Panel Admin</p>
+        </div>
+        <nav>
+            <a href="principal.html" class="activo">Inicio</a>
+            <a href="agricultores.html">Agricultores</a>
+            <a href="publicaciones.html">Publicaciones</a>
+            <a href="reportes.html">Reportes</a>
+            <a href="categorias.html">Categorias</a>
+        </nav>
+        <div class="cerrarSesion">
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenidoPrincipal">
+        <div class="encabezadoPagina">
+            <h1></h1>
+            <div class="infoAdmin" id="infoAdmin">Administrador</div>
+        </div>
+
+        <div class="cuerpoContenido">
+
+            <!-- Tarjetas de estadisticas -->
+            <div class="tarjetasEstadisticas">
+                <div class="tarjeta">
+                    <div class="numeroTarjeta" id="totalAgricultores">0</div>
+                    <div class="etiquetaTarjeta">Agricultores registrados</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="numeroTarjeta" id="totalPublicaciones">0</div>
+                    <div class="etiquetaTarjeta">Publicaciones activas</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="numeroTarjeta" id="totalReportes">0</div>
+                    <div class="etiquetaTarjeta">Reportes pendientes</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="numeroTarjeta" id="totalCategorias">0</div>
+                    <div class="etiquetaTarjeta">Categorias</div>
+                </div>
+            </div>
+
+            <!-- Agricultores recientes -->
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Agricultores registrados recientemente</h2>
+                    <a href="agricultores.html" class="btn btnVerde">Ver todos</a>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Usuario</th>
+                            <th>Telefono</th>
+                            <th>Fecha de registro</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAgricultoresRecientes">
+                        <tr>
+                            <td colspan="5" class="mensajeVacio">Cargando datos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Reportes pendientes -->
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Reportes pendientes</h2>
+                    <a href="reportes.html" class="btn btnNaranja">Ver todos</a>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Agricultor reportado</th>
+                            <th>Motivo</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaReportesPendientes">
+                        <tr>
+                            <td colspan="4" class="mensajeVacio">Cargando datos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<script>
+    // Verificar sesion
+    var sesionGuardada = sessionStorage.getItem('adminSesion');
+    if (!sesionGuardada) {
+        window.location.href = 'login.html';
+    }
+
+    if (sesionGuardada) {
+        var datosAdmin = JSON.parse(sesionGuardada);
+        document.getElementById('infoAdmin').textContent = '';
+    }
+
+    // Datos de prueba 
+    var datosAgricultores = [
+        { nombre: 'Carlos Mendoza', usuario: 'cmendoza', telefono: '555-1001', fechaRegistro: '2026-04-20', estado: 'activo' },
+        { nombre: 'Ana Lopez', usuario: 'alopez', telefono: '555-1002', fechaRegistro: '2026-04-22', estado: 'activo' },
+        { nombre: 'Juan Torres', usuario: 'jtorres', telefono: '555-1003', fechaRegistro: '2026-04-25', estado: 'inactivo' }
+    ];
+
+    var datosReportes = [
+        { agricultor: 'Carlos Mendoza', motivo: 'Incumplimiento de trato', fecha: '2026-04-26', estado: 'pendiente' },
+        { agricultor: 'Ana Lopez', motivo: 'Trato irrespetuoso', fecha: '2026-04-27', estado: 'pendiente' }
+    ];
+
+    function cargarEstadisticas() {
+        document.getElementById('totalAgricultores').textContent = 12;
+        document.getElementById('totalPublicaciones').textContent = 38;
+        document.getElementById('totalReportes').textContent = datosReportes.length;
+        document.getElementById('totalCategorias').textContent = 8;
+    }
+
+    function cargarAgricultoresRecientes() {
+        var tbody = document.getElementById('tablaAgricultoresRecientes');
+        var html = '';
+
+        if (datosAgricultores.length === 0) {
+            html = '<tr><td colspan="5" class="mensajeVacio">No hay agricultores registrados</td></tr>';
+        } else {
+            for (var i = 0; i < datosAgricultores.length; i++) {
+                var a = datosAgricultores[i];
+                var claseEstado = a.estado === 'activo' ? 'activo' : 'inactivo';
+                html += '<tr>';
+                html += '<td>' + a.nombre + '</td>';
+                html += '<td>' + a.usuario + '</td>';
+                html += '<td>' + a.telefono + '</td>';
+                html += '<td>' + a.fechaRegistro + '</td>';
+                html += '<td><span class="etiquetaEstado ' + claseEstado + '">' + a.estado + '</span></td>';
+                html += '</tr>';
+            }
+        }
+
+        tbody.innerHTML = html;
+    }
+
+    function cargarReportesPendientes() {
+        var tbody = document.getElementById('tablaReportesPendientes');
+        var html = '';
+        var pendientes = datosReportes.filter(function(r) { return r.estado === 'pendiente'; });
+
+        if (pendientes.length === 0) {
+            html = '<tr><td colspan="4" class="mensajeVacio">No hay reportes pendientes</td></tr>';
+        } else {
+            for (var i = 0; i < pendientes.length; i++) {
+                var r = pendientes[i];
+                html += '<tr>';
+                html += '<td>' + r.agricultor + '</td>';
+                html += '<td>' + r.motivo + '</td>';
+                html += '<td>' + r.fecha + '</td>';
+                html += '<td><span class="etiquetaEstado pendiente">' + r.estado + '</span></td>';
+                html += '</tr>';
+            }
+        }
+
+        tbody.innerHTML = html;
+    }
+
+    function cerrarSesion() {
+        if (confirm('¿Desea cerrar la sesion?')) {
+            sessionStorage.removeItem('adminSesion');
+            window.location.href = 'login.html';
+        }
+    }
+
+    cargarEstadisticas();
+    cargarAgricultoresRecientes();
+    cargarReportesPendientes();
+</script>
+
+</body>
+</html>
