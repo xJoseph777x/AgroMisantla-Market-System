@@ -1,0 +1,13 @@
+backend/bin/
+backend/obj/
+backend/*.user
+backend/appsettings.Development.json
+frontend/node_modules/
+frontend/.env
+frontend/dist/
+frontend/build/
+mobile/.gradle/
+mobile/build/
+mobile/local.properties
+.DS_Store
+Thumbs.db
