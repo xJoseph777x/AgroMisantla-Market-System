@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesion - AgroMisantla Admin</title>
-    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="../estilos/estilos.css">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
     // Redirigir si ya hay sesion activa
     var sesionActiva = sessionStorage.getItem('adminSesion');
     if (sesionActiva) {
-        window.location.href = 'dashboard.html';
+        window.location.href = 'principal.html';
     }
 
     var formulario = document.getElementById('formularioLogin');
@@ -97,7 +97,7 @@
             };
             sessionStorage.setItem('adminSesion', JSON.stringify(datosAdmin));
 
-            window.location.href = 'dashboard.html';
+            window.location.href = 'principal.html';
         } else {
             var alerta = document.getElementById('alertaError');
             alerta.textContent = 'Usuario o contraseña incorrectos';
