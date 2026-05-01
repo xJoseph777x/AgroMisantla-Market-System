@@ -380,3 +380,90 @@ FROM Producto p
 LEFT JOIN Resenia r ON p.idProducto = r.productId
 GROUP BY p.nombre;
 GO
+
+
+==========================================================================================
+MEJORAS MEJORAS MEJORAS  MEJORAS MEJORAS MEJORAS MEJORAS MEJORAS 
+==========================================================================================
+CREATE TABLE EstadoProducto (
+    idEstado INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE
+);
+GO
+
+INSERT INTO EstadoProducto (nombre)
+VALUES ('disponible'), ('agotado'), ('descontinuado'), ('oferta');
+GO
+
+ALTER TABLE Producto
+ADD estadoId INT;
+GO
+
+UPDATE Producto
+SET estadoId = 
+    CASE activo
+        WHEN 'disponible' THEN 1
+        WHEN 'agotado' THEN 2
+        WHEN 'descontinuado' THEN 3
+        WHEN 'oferta' THEN 
+    END;
+GO
+
+ALTER TABLE Producto
+ALTER COLUMN estadoId INT NOT NULL;
+GO
+
+ALTER TABLE Producto
+ADD CONSTRAINT FK_Producto_Estado
+FOREIGN KEY (estadoId) REFERENCES EstadoProducto(idEstado);
+GO
+
+-- =========================================================
+-- 2. RESEÑA ÚNICA (usuario no repite reseña por producto)
+-- =========================================================
+ALTER TABLE Resenia
+ADD CONSTRAINT UQ_Resenia_Producto_Usuario
+UNIQUE (productId, usuarioId);
+GO
+
+-- =========================================================
+-- 3. CONVERSACIONES EN CHAT
+-- =========================================================
+CREATE TABLE Conversacion (
+    idConversacion INT IDENTITY(1,1) PRIMARY KEY,
+    usuario1Id INT NOT NULL,
+    usuario2Id INT NOT NULL,
+    fechaCreacion DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Conversacion_Usuario1 FOREIGN KEY (usuario1Id) REFERENCES Usuario(idUsuario),
+    CONSTRAINT FK_Conversacion_Usuario2 FOREIGN KEY (usuario2Id) REFERENCES Usuario(idUsuario),
+    CONSTRAINT CK_Conversacion_Usuarios CHECK (usuario1Id <> usuario2Id)
+);
+GO
+
+ALTER TABLE Mensaje
+ADD idConversacion INT;
+GO
+
+ALTER TABLE Mensaje
+ADD CONSTRAINT FK_Mensaje_Conversacion
+FOREIGN KEY (idConversacion) REFERENCES Conversacion(idConversacion);
+GO
+
+-- =========================================================
+-- 4. IMAGEN PRINCIPAL ÚNICA POR PRODUCTO
+-- =========================================================
+CREATE UNIQUE INDEX UX_Imagen_Principal
+ON Imagen(productId)
+WHERE principal = 1;
+GO
+
+-- =========================================================
+-- 5. MEJORAR UBICACIÓN DE VENDEDOR
+-- =========================================================
+ALTER TABLE Vendedor
+ADD ciudad VARCHAR(100),
+    estado VARCHAR(100),
+    pais VARCHAR(100),
+    latitud DECIMAL(9,6),
+    longitud DECIMAL(9,6);
+GO
