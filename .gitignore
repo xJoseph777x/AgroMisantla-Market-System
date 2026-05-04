@@ -11,3 +11,9 @@ mobile/build/
 mobile/local.properties
 .DS_Store
 Thumbs.db
+# Visual Studio
+.vs/
+backend/MarketSystemAPI/bin/
+backend/MarketSystemAPI/obj/
+backend/MarketSystemAPI/*.user
+backend/MarketSystemAPI/appsettings.Development.json

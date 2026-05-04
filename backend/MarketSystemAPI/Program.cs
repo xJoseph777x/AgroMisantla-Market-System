@@ -3,21 +3,21 @@ using MarketSystemAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ================================================================
 // CONEXIÓN A SQL SERVER
+// No modificar — configurar en appsettings.json local
 // ================================================================
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
 // ================================================================
 // JWT AUTENTICACIÓN
+// No modificar — compartido por toda la API
 // ================================================================
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
@@ -42,12 +42,29 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // ================================================================
-// SERVICIOS
+// SERVICIOS MOBILE — Joseph
 // ================================================================
+
 builder.Services.AddScoped<AuthService>();
 
+
 // ================================================================
-// CORS — Permite peticiones desde la app móvil y frontend
+//FIN SERVICIOS MOBILE
+// ================================================================
+
+
+// ================================================================
+// SERVICIOS WEB — JC
+// ================================================================
+
+// ================================================================
+//FIN SERVICIOS WEB
+// ================================================================
+
+
+
+// ================================================================
+// No modificar
 // ================================================================
 builder.Services.AddCors(options =>
 {
@@ -70,7 +87,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "API para plataforma de comercio agrícola"
     });
 
-    // Agregar soporte para JWT en Swagger
     options.AddSecurityDefinition("Bearer", new()
     {
         Name = "Authorization",
@@ -97,10 +113,14 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+
+
 // ================================================================
-// PIPELINE HTTP
+// PIPELINE HTTP — No modificar 
 // ================================================================
 var app = builder.Build();
+
+builder.WebHost.UseUrls("http://localhost:5284", "http://*:5284");
 
 if (app.Environment.IsDevelopment())
 {

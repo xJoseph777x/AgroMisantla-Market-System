@@ -19,10 +19,7 @@ public class AuthService
         _db = db;
         _config = config;
     }
-
-    // ================================================================
     // REGISTRO — Solo permite crear clientes (idRol = 3)
-    // ================================================================
     public async Task<(bool exito, string mensaje, RegistroResponseDTO? datos)> RegistrarAsync(RegistroRequestDTO request)
     {
         // 1. Verificar si el correo ya existe → 409 Conflict
