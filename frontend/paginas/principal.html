@@ -31,8 +31,8 @@
     <!-- Contenido principal -->
     <main class="contenidoPrincipal">
         <div class="encabezadoPagina">
-            <h1></h1>
-            <div class="infoAdmin" id="infoAdmin">Administrador</div>
+            <h1>Dashboard</h1>
+            <div class="infoAdmin" id="infoAdmin"></div>
         </div>
 
         <div class="cuerpoContenido">
@@ -67,7 +67,7 @@
                     <thead>
                         <tr>
                             <th>Nombre</th>
-                            <th>Usuario</th>
+                            <th>Correo</th>
                             <th>Telefono</th>
                             <th>Fecha de registro</th>
                             <th>Estado</th>
@@ -109,93 +109,7 @@
 
 </div>
 
-<script>
-    // Verificar sesion
-    var sesionGuardada = sessionStorage.getItem('adminSesion');
-    if (!sesionGuardada) {
-        window.location.href = 'login.html';
-    }
-
-    if (sesionGuardada) {
-        var datosAdmin = JSON.parse(sesionGuardada);
-        document.getElementById('infoAdmin').textContent = '';
-    }
-
-    // Datos de prueba 
-    var datosAgricultores = [
-        { nombre: 'Carlos Mendoza', usuario: 'cmendoza', telefono: '555-1001', fechaRegistro: '2026-04-20', estado: 'activo' },
-        { nombre: 'Ana Lopez', usuario: 'alopez', telefono: '555-1002', fechaRegistro: '2026-04-22', estado: 'activo' },
-        { nombre: 'Juan Torres', usuario: 'jtorres', telefono: '555-1003', fechaRegistro: '2026-04-25', estado: 'inactivo' }
-    ];
-
-    var datosReportes = [
-        { agricultor: 'Carlos Mendoza', motivo: 'Incumplimiento de trato', fecha: '2026-04-26', estado: 'pendiente' },
-        { agricultor: 'Ana Lopez', motivo: 'Trato irrespetuoso', fecha: '2026-04-27', estado: 'pendiente' }
-    ];
-
-    function cargarEstadisticas() {
-        document.getElementById('totalAgricultores').textContent = 12;
-        document.getElementById('totalPublicaciones').textContent = 38;
-        document.getElementById('totalReportes').textContent = datosReportes.length;
-        document.getElementById('totalCategorias').textContent = 8;
-    }
-
-    function cargarAgricultoresRecientes() {
-        var tbody = document.getElementById('tablaAgricultoresRecientes');
-        var html = '';
-
-        if (datosAgricultores.length === 0) {
-            html = '<tr><td colspan="5" class="mensajeVacio">No hay agricultores registrados</td></tr>';
-        } else {
-            for (var i = 0; i < datosAgricultores.length; i++) {
-                var a = datosAgricultores[i];
-                var claseEstado = a.estado === 'activo' ? 'activo' : 'inactivo';
-                html += '<tr>';
-                html += '<td>' + a.nombre + '</td>';
-                html += '<td>' + a.usuario + '</td>';
-                html += '<td>' + a.telefono + '</td>';
-                html += '<td>' + a.fechaRegistro + '</td>';
-                html += '<td><span class="etiquetaEstado ' + claseEstado + '">' + a.estado + '</span></td>';
-                html += '</tr>';
-            }
-        }
-
-        tbody.innerHTML = html;
-    }
-
-    function cargarReportesPendientes() {
-        var tbody = document.getElementById('tablaReportesPendientes');
-        var html = '';
-        var pendientes = datosReportes.filter(function(r) { return r.estado === 'pendiente'; });
-
-        if (pendientes.length === 0) {
-            html = '<tr><td colspan="4" class="mensajeVacio">No hay reportes pendientes</td></tr>';
-        } else {
-            for (var i = 0; i < pendientes.length; i++) {
-                var r = pendientes[i];
-                html += '<tr>';
-                html += '<td>' + r.agricultor + '</td>';
-                html += '<td>' + r.motivo + '</td>';
-                html += '<td>' + r.fecha + '</td>';
-                html += '<td><span class="etiquetaEstado pendiente">' + r.estado + '</span></td>';
-                html += '</tr>';
-            }
-        }
-
-        tbody.innerHTML = html;
-    }
-
-    function cerrarSesion() {
-        if (confirm('¿Desea cerrar la sesion?')) {
-            sessionStorage.removeItem('adminSesion');
-            window.location.href = 'login.html';
-        }
-    }
-
-    cargarEstadisticas();
-    cargarAgricultoresRecientes();
-    cargarReportesPendientes();
-</script>
+<script src="../scripts/principal.js"></script>
 
 </body>
 </html>
