@@ -32,7 +32,7 @@
     <main class="contenidoPrincipal">
         <div class="encabezadoPagina">
             <h1>Gestion de Categorias</h1>
-            <div class="infoAdmin" id="infoAdmin">Administrador</div>
+            <div class="infoAdmin" id="infoAdmin"></div>
         </div>
 
         <div class="cuerpoContenido">
@@ -44,6 +44,7 @@
             </div>
 
             <!-- Tabla de categorias -->
+            <!-- Fuente: Categoria LEFT JOIN Producto (COUNT por categoria) -->
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
                     <h2>Lista de Categorias</h2>
@@ -55,13 +56,14 @@
                             <th>ID</th>
                             <th>Nombre</th>
                             <th>Descripcion</th>
-                            <th>Publicaciones</th>
+                            <th>Productos</th>
+                            <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="tablaCategorias">
                         <tr>
-                            <td colspan="5" class="mensajeVacio">Cargando categorias...</td>
+                            <td colspan="6" class="mensajeVacio">Cargando categorias...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -83,12 +85,14 @@
             <form id="formularioCategoria">
                 <input type="hidden" id="idCategoria">
 
+                <!-- Categoria.nombre -->
                 <div class="grupoFormulario">
                     <label for="nombreCategoria">Nombre de la categoria</label>
-                    <input type="text" id="nombreCategoria" placeholder="Ej: Verduras, Frutas...">
+                    <input type="text" id="nombreCategoria" placeholder="Ej: Frutas, Vegetales...">
                     <div id="errorNombreCategoria" class="mensajeError"></div>
                 </div>
 
+                <!-- Categoria.descripcion -->
                 <div class="grupoFormulario">
                     <label for="descripcionCategoria">Descripcion</label>
                     <textarea id="descripcionCategoria" placeholder="Descripcion de la categoria..."></textarea>
@@ -103,184 +107,7 @@
     </div>
 </div>
 
-<script>
-    // Verificar sesion
-    var sesionGuardada = sessionStorage.getItem('adminSesion');
-    if (!sesionGuardada) {
-        window.location.href = 'login.html';
-    }
-    if (sesionGuardada) {
-        var datosAdmin = JSON.parse(sesionGuardada);
-        document.getElementById('infoAdmin').textContent = 'Bienvenido, ' + datosAdmin.nombre;
-    }
-
-    // Datos de prueba - se reemplazan con llamadas al backend
-    var listaCategorias = [
-        { id: 1, nombre: 'Verduras', descripcion: 'Hortalizas y vegetales frescos del campo', publicaciones: 12 },
-        { id: 2, nombre: 'Frutas', descripcion: 'Frutas de temporada y tropicales', publicaciones: 8 },
-        { id: 3, nombre: 'Granos', descripcion: 'Maiz, frijol, arroz y otros granos basicos', publicaciones: 6 },
-        { id: 4, nombre: 'Tuberculos', descripcion: 'Papas, yuca, camote y similares', publicaciones: 5 },
-        { id: 5, nombre: 'Hierbas', descripcion: 'Hierbas aromaticas y medicinales', publicaciones: 4 },
-        { id: 6, nombre: 'Lacteos', descripcion: 'Leche, queso y productos derivados', publicaciones: 3 },
-        { id: 7, nombre: 'Huevos', descripcion: 'Huevos de gallina y otras aves de corral', publicaciones: 2 },
-        { id: 8, nombre: 'Otros', descripcion: 'Productos que no pertenecen a otra categoria', publicaciones: 1 }
-    ];
-
-    var modoEdicion = false;
-    var idEnEdicion = null;
-
-    function renderizarTablaCategorias(lista) {
-        var tbody = document.getElementById('tablaCategorias');
-        var html = '';
-
-        document.getElementById('contadorCategorias').textContent = lista.length + ' categorias';
-
-        if (lista.length === 0) {
-            html = '<tr><td colspan="5" class="mensajeVacio">No se encontraron categorias</td></tr>';
-        } else {
-            for (var i = 0; i < lista.length; i++) {
-                var c = lista[i];
-                html += '<tr>';
-                html += '<td>' + c.id + '</td>';
-                html += '<td><strong>' + c.nombre + '</strong></td>';
-                html += '<td>' + c.descripcion + '</td>';
-                html += '<td style="text-align: center;">' + c.publicaciones + '</td>';
-                html += '<td>';
-                html += '<button class="btn btnGris btnPequeno" onclick="abrirModalEditar(' + c.id + ')">Editar</button> ';
-                html += '<button class="btn btnRojo btnPequeno" onclick="eliminarCategoria(' + c.id + ')">Eliminar</button>';
-                html += '</td>';
-                html += '</tr>';
-            }
-        }
-
-        tbody.innerHTML = html;
-    }
-
-    function filtrarCategorias() {
-        var textoBusqueda = document.getElementById('buscarCategoria').value.toLowerCase();
-
-        var listaFiltrada = listaCategorias.filter(function(c) {
-            return c.nombre.toLowerCase().includes(textoBusqueda)
-                || c.descripcion.toLowerCase().includes(textoBusqueda);
-        });
-
-        renderizarTablaCategorias(listaFiltrada);
-    }
-
-    function abrirModalAgregar() {
-        modoEdicion = false;
-        idEnEdicion = null;
-        document.getElementById('tituloModalCategoria').textContent = 'Nueva Categoria';
-        document.getElementById('formularioCategoria').reset();
-        document.getElementById('idCategoria').value = '';
-        limpiarErroresModal();
-        document.getElementById('modalCategoria').classList.add('visible');
-    }
-
-    function abrirModalEditar(id) {
-        var categoria = listaCategorias.find(function(c) { return c.id === id; });
-        if (!categoria) return;
-
-        modoEdicion = true;
-        idEnEdicion = id;
-        document.getElementById('tituloModalCategoria').textContent = 'Editar Categoria';
-        document.getElementById('idCategoria').value = categoria.id;
-        document.getElementById('nombreCategoria').value = categoria.nombre;
-        document.getElementById('descripcionCategoria').value = categoria.descripcion;
-        limpiarErroresModal();
-        document.getElementById('modalCategoria').classList.add('visible');
-    }
-
-    function cerrarModal() {
-        document.getElementById('modalCategoria').classList.remove('visible');
-    }
-
-    function limpiarErroresModal() {
-        document.getElementById('errorNombreCategoria').textContent = '';
-        document.getElementById('errorDescripcionCategoria').textContent = '';
-    }
-
-    function guardarCategoria() {
-        limpiarErroresModal();
-        var hayError = false;
-
-        var nombre = document.getElementById('nombreCategoria').value.trim();
-        var descripcion = document.getElementById('descripcionCategoria').value.trim();
-
-        if (nombre === '') {
-            document.getElementById('errorNombreCategoria').textContent = 'El nombre es obligatorio';
-            hayError = true;
-        }
-
-        if (descripcion === '') {
-            document.getElementById('errorDescripcionCategoria').textContent = 'La descripcion es obligatoria';
-            hayError = true;
-        }
-
-        if (hayError) return;
-
-        // Verificar que no exista una categoria con el mismo nombre
-        var nombreDuplicado = listaCategorias.find(function(c) {
-            return c.nombre.toLowerCase() === nombre.toLowerCase() && c.id !== idEnEdicion;
-        });
-
-        if (nombreDuplicado) {
-            document.getElementById('errorNombreCategoria').textContent = 'Ya existe una categoria con ese nombre';
-            return;
-        }
-
-        // Guardar en el backend
-        if (modoEdicion) {
-            var indice = listaCategorias.findIndex(function(c) { return c.id === idEnEdicion; });
-            if (indice !== -1) {
-                listaCategorias[indice].nombre = nombre;
-                listaCategorias[indice].descripcion = descripcion;
-            }
-            alert('Categoria actualizada correctamente');
-        } else {
-            var nuevoId = listaCategorias.length > 0 ? Math.max.apply(null, listaCategorias.map(function(c) { return c.id; })) + 1 : 1;
-            listaCategorias.push({
-                id: nuevoId,
-                nombre: nombre,
-                descripcion: descripcion,
-                publicaciones: 0
-            });
-            alert('Categoria creada correctamente');
-        }
-
-        cerrarModal();
-        renderizarTablaCategorias(listaCategorias);
-    }
-
-    function eliminarCategoria(id) {
-        var categoria = listaCategorias.find(function(c) { return c.id === id; });
-        if (!categoria) return;
-
-        if (categoria.publicaciones > 0) {
-            alert('No se puede eliminar la categoria "' + categoria.nombre + '" porque tiene ' + categoria.publicaciones + ' publicaciones asociadas.');
-            return;
-        }
-
-        if (confirm('¿Esta seguro que desea eliminar la categoria "' + categoria.nombre + '"?')) {
-            // Eliminar en el backend
-            listaCategorias = listaCategorias.filter(function(c) { return c.id !== id; });
-            renderizarTablaCategorias(listaCategorias);
-        }
-    }
-
-    function cerrarSesion() {
-        if (confirm('¿Desea cerrar la sesion?')) {
-            sessionStorage.removeItem('adminSesion');
-            window.location.href = 'login.html';
-        }
-    }
-
-    // Escuchar cambios en el filtro
-    document.getElementById('buscarCategoria').addEventListener('input', filtrarCategorias);
-
-    // Cargar tabla al inicio
-    renderizarTablaCategorias(listaCategorias);
-</script>
+<script src="../scripts/categorias.js"></script>
 
 </body>
 </html>

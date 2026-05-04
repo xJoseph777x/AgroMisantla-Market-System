@@ -32,23 +32,26 @@
     <main class="contenidoPrincipal">
         <div class="encabezadoPagina">
             <h1>Reportes de Vendedores</h1>
-            <div class="infoAdmin" id="infoAdmin">Administrador</div>
+            <div class="infoAdmin" id="infoAdmin"></div>
         </div>
 
         <div class="cuerpoContenido">
 
             <!-- Filtros -->
             <div class="barraFiltros">
-                <input type="text" id="buscarReporte" placeholder="Buscar por agricultor o cliente..." style="width: 270px;">
+                <input type="text" id="buscarReporte" placeholder="Buscar por agricultor, cliente o motivo..." style="width: 290px;">
+                <!-- EstadoReporte.nombre segun tabla EstadoReporte -->
                 <select id="filtroEstadoReporte">
                     <option value="">Todos los estados</option>
                     <option value="pendiente">Pendiente</option>
+                    <option value="en_revision">En revision</option>
                     <option value="resuelto">Resuelto</option>
-                    <option value="descartado">Descartado</option>
+                    <option value="rechazado">Rechazado</option>
                 </select>
             </div>
 
             <!-- Tabla de reportes -->
+            <!-- Fuente: ReporteVendedor JOIN EstadoReporte JOIN Vendedor JOIN Persona -->
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
                     <h2>Lista de Reportes</h2>
@@ -94,164 +97,7 @@
     </div>
 </div>
 
-<script>
-    // Verificar sesion
-    var sesionGuardada = sessionStorage.getItem('adminSesion');
-    if (!sesionGuardada) {
-        window.location.href = 'login.html';
-    }
-    if (sesionGuardada) {
-        var datosAdmin = JSON.parse(sesionGuardada);
-        document.getElementById('infoAdmin').textContent = 'Bienvenido, ' + datosAdmin.nombre;
-    }
-
-    // Datos de prueba - se reemplazan con llamadas al backend
-    var listaReportes = [
-        { id: 1, agricultor: 'Carlos Mendoza', cliente: 'Pedro Castillo', motivo: 'Incumplimiento de trato', descripcion: 'El vendedor acuerdo entregar el pedido el dia lunes pero nunca se presento ni respondio mensajes.', fecha: '2026-04-26', estado: 'pendiente' },
-        { id: 2, agricultor: 'Ana Lopez', cliente: 'Sofia Herrera', motivo: 'Trato irrespetuoso', descripcion: 'El vendedor respondio de manera grosera cuando se le pregunto por el precio.', fecha: '2026-04-27', estado: 'pendiente' },
-        { id: 3, agricultor: 'Juan Torres', cliente: 'Luis Mendez', motivo: 'Producto en mal estado', descripcion: 'Los tomates que entrego estaban podridos, no como los de la foto.', fecha: '2026-04-15', estado: 'resuelto' },
-        { id: 4, agricultor: 'Maria Ramos', cliente: 'Carmen Vidal', motivo: 'Precio diferente al anunciado', descripcion: 'Al momento de pagar cobro mas de lo que indicaba la publicacion.', fecha: '2026-04-10', estado: 'descartado' }
-    ];
-
-    var reporteSeleccionado = null;
-
-    function renderizarTablaReportes(lista) {
-        var tbody = document.getElementById('tablaReportes');
-        var html = '';
-
-        document.getElementById('contadorReportes').textContent = lista.length + ' reportes';
-
-        if (lista.length === 0) {
-            html = '<tr><td colspan="7" class="mensajeVacio">No se encontraron reportes</td></tr>';
-        } else {
-            for (var i = 0; i < lista.length; i++) {
-                var r = lista[i];
-                html += '<tr>';
-                html += '<td>' + r.id + '</td>';
-                html += '<td>' + r.agricultor + '</td>';
-                html += '<td>' + r.cliente + '</td>';
-                html += '<td>' + r.motivo + '</td>';
-                html += '<td>' + r.fecha + '</td>';
-                html += '<td><span class="etiquetaEstado ' + r.estado + '">' + r.estado + '</span></td>';
-                html += '<td>';
-                html += '<button class="btn btnAzul btnPequeno" onclick="verDetallesReporte(' + r.id + ')">Ver detalles</button> ';
-
-                if (r.estado === 'pendiente') {
-                    html += '<button class="btn btnVerde btnPequeno" onclick="resolverReporte(' + r.id + ')">Resolver</button> ';
-                    html += '<button class="btn btnGris btnPequeno" onclick="descartarReporte(' + r.id + ')">Descartar</button>';
-                }
-
-                html += '</td>';
-                html += '</tr>';
-            }
-        }
-
-        tbody.innerHTML = html;
-    }
-
-    function filtrarReportes() {
-        var textoBusqueda = document.getElementById('buscarReporte').value.toLowerCase();
-        var estadoSeleccionado = document.getElementById('filtroEstadoReporte').value;
-
-        var listaFiltrada = listaReportes.filter(function(r) {
-            var coincideTexto = r.agricultor.toLowerCase().includes(textoBusqueda)
-                || r.cliente.toLowerCase().includes(textoBusqueda);
-            var coincideEstado = estadoSeleccionado === '' || r.estado === estadoSeleccionado;
-            return coincideTexto && coincideEstado;
-        });
-
-        renderizarTablaReportes(listaFiltrada);
-    }
-
-    function resolverReporte(id) {
-        var reporte = listaReportes.find(function(r) { return r.id === id; });
-        if (!reporte) return;
-
-        if (confirm('¿Desea marcar este reporte como resuelto?')) {
-            // Actualizar estado en el backend
-            reporte.estado = 'resuelto';
-            filtrarReportes();
-        }
-    }
-
-    function descartarReporte(id) {
-        var reporte = listaReportes.find(function(r) { return r.id === id; });
-        if (!reporte) return;
-
-        if (confirm('¿Desea descartar este reporte?')) {
-            // Actualizar estado en el backend
-            reporte.estado = 'descartado';
-            filtrarReportes();
-        }
-    }
-
-    function verDetallesReporte(id) {
-        var reporte = listaReportes.find(function(r) { return r.id === id; });
-        if (!reporte) return;
-
-        reporteSeleccionado = reporte;
-
-        var html = '<table style="width:100%; border-collapse: collapse; font-size: 14px;">';
-        html += '<tr><td style="padding:8px; font-weight:bold; width:40%; color:#555;">Agricultor reportado:</td><td style="padding:8px;">' + reporte.agricultor + '</td></tr>';
-        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Reportado por:</td><td style="padding:8px;">' + reporte.cliente + '</td></tr>';
-        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Motivo:</td><td style="padding:8px;">' + reporte.motivo + '</td></tr>';
-        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Descripcion:</td><td style="padding:8px;">' + reporte.descripcion + '</td></tr>';
-        html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Fecha del reporte:</td><td style="padding:8px;">' + reporte.fecha + '</td></tr>';
-        html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555;">Estado:</td><td style="padding:8px;"><span class="etiquetaEstado ' + reporte.estado + '">' + reporte.estado + '</span></td></tr>';
-        html += '</table>';
-
-        document.getElementById('contenidoDetallesReporte').innerHTML = html;
-
-        // Mostrar botones segun estado
-        var pieModal = document.getElementById('accionesModalReporte');
-        var htmlAcciones = '<button class="btn btnGris" onclick="cerrarModalDetalles()">Cerrar</button>';
-
-        if (reporte.estado === 'pendiente') {
-            htmlAcciones = '<button class="btn btnGris" onclick="cerrarModalDetalles()">Cerrar</button>'
-                + ' <button class="btn btnVerde" onclick="resolverDesdeModal()">Resolver</button>'
-                + ' <button class="btn btnNaranja" onclick="descartarDesdeModal()">Descartar</button>';
-        }
-
-        pieModal.innerHTML = htmlAcciones;
-
-        document.getElementById('modalDetallesReporte').classList.add('visible');
-    }
-
-    function resolverDesdeModal() {
-        if (reporteSeleccionado && confirm('¿Desea marcar este reporte como resuelto?')) {
-            reporteSeleccionado.estado = 'resuelto';
-            cerrarModalDetalles();
-            filtrarReportes();
-        }
-    }
-
-    function descartarDesdeModal() {
-        if (reporteSeleccionado && confirm('¿Desea descartar este reporte?')) {
-            reporteSeleccionado.estado = 'descartado';
-            cerrarModalDetalles();
-            filtrarReportes();
-        }
-    }
-
-    function cerrarModalDetalles() {
-        document.getElementById('modalDetallesReporte').classList.remove('visible');
-        reporteSeleccionado = null;
-    }
-
-    function cerrarSesion() {
-        if (confirm('¿Desea cerrar la sesion?')) {
-            sessionStorage.removeItem('adminSesion');
-            window.location.href = 'login.html';
-        }
-    }
-
-    // Escuchar cambios en filtros
-    document.getElementById('buscarReporte').addEventListener('input', filtrarReportes);
-    document.getElementById('filtroEstadoReporte').addEventListener('change', filtrarReportes);
-
-    // Cargar tabla al inicio
-    renderizarTablaReportes(listaReportes);
-</script>
+<script src="../scripts/reportes.js"></script>
 
 </body>
 </html>
