@@ -93,6 +93,9 @@ public class AppDbContext : DbContext
             entity.Property(v => v.Verificado).HasDefaultValue(false);
         });
 
+        // ================================================================
+        // empieza web
+        // ================================================================
         modelBuilder.ApplyConfiguration(new TipoTelefonoConfigurationWeb());
         modelBuilder.ApplyConfiguration(new TelefonoConfigurationWeb());
         modelBuilder.ApplyConfiguration(new DireccionConfigurationWeb());
