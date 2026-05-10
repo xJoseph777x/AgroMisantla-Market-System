@@ -1,68 +1,93 @@
-// login.js - Logica de la pagina de inicio de sesion
+// login.js - Autenticacion del admin contra la API real
 
-// Redirigir si ya hay sesion activa
+var API_BASE = 'http://localhost:5284/api';
+
+// Si ya hay sesion activa ir directo al dashboard
 var sesionActiva = sessionStorage.getItem('adminSesion');
 if (sesionActiva) {
     window.location.href = 'principal.html';
 }
 
-var formulario = document.getElementById('formularioLogin');
-formulario.addEventListener('submit', function(evento) {
-    evento.preventDefault();
-    manejarLogin();
-});
-
 function manejarLogin() {
-    var usuario = document.getElementById('usuario').value.trim();
+    var correo = document.getElementById('usuario').value.trim();
     var contrasena = document.getElementById('contrasena').value.trim();
     var hayError = false;
 
-    // Limpiar errores
     document.getElementById('errorUsuario').textContent = '';
     document.getElementById('errorContrasena').textContent = '';
-    document.getElementById('alertaError').className = 'alertaLogin';
-    document.getElementById('alertaError').textContent = '';
+    document.getElementById('alertaError').style.display = 'none';
 
-    // Validar campos
-    if (usuario === '') {
-        document.getElementById('errorUsuario').textContent = 'El usuario es obligatorio';
+    if (!correo) {
+        document.getElementById('errorUsuario').textContent = 'Ingresa tu correo';
         hayError = true;
     }
-
-    if (contrasena === '') {
-        document.getElementById('errorContrasena').textContent = 'La contraseña es obligatoria';
+    if (!contrasena) {
+        document.getElementById('errorContrasena').textContent = 'Ingresa tu contraseña';
         hayError = true;
     }
+    if (hayError) return;
 
-    if (hayError) {
-        return;
+    var btnLogin = document.querySelector('.btnLogin');
+    if (btnLogin) {
+        btnLogin.textContent = 'Verificando...';
+        btnLogin.disabled = true;
     }
 
-    // Verificar credenciales con el backend
-    // El backend valida contra la tabla Usuario (correo + contrasena)
-    var credencialesValidas = validarCredenciales(usuario, contrasena);
+    fetch(API_BASE + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo: correo, contrasena: contrasena })
+    })
+    .then(function(res) {
+        return res.json().then(function(data) {
+            return { status: res.status, data: data };
+        });
+    })
+    .then(function(resp) {
+        if (resp.status === 200) {
+            // Solo permitir acceso a admins (idRol == 1)
+            if (resp.data.idRol !== 1) {
+                mostrarAlerta('No tienes permisos de administrador');
+                return;
+            }
 
-    if (credencialesValidas) {
-        var datosAdmin = {
-            nombreUsuario: usuario,
-            nombre: 'Administrador',
-            horaIngreso: new Date().toISOString()
-        };
-        sessionStorage.setItem('adminSesion', JSON.stringify(datosAdmin));
-        window.location.href = 'principal.html';
-    } else {
-        var alerta = document.getElementById('alertaError');
-        alerta.textContent = 'Usuario o contraseña incorrectos';
-        alerta.className = 'alertaLogin error';
-    }
+            // Guardar sesion con token JWT
+            var sesion = {
+                nombreUsuario: correo,
+                nombre: resp.data.nombre + ' ' + resp.data.apellido,
+                token: resp.data.token,
+                idRol: resp.data.idRol,
+                horaIngreso: new Date().toISOString()
+            };
+            sessionStorage.setItem('adminSesion', JSON.stringify(sesion));
+            window.location.href = 'principal.html';
+
+        } else if (resp.status === 401) {
+            document.getElementById('errorContrasena').textContent = 'Contraseña incorrecta o usuario inactivo';
+        } else if (resp.status === 404) {
+            document.getElementById('errorUsuario').textContent = 'El correo no esta registrado';
+        } else {
+            mostrarAlerta(resp.data.mensaje || 'Error al iniciar sesion');
+        }
+    })
+    .catch(function() {
+        mostrarAlerta('No se pudo conectar con el servidor. Verifica que la API este en ejecucion.');
+    })
+    .finally(function() {
+        if (btnLogin) {
+            btnLogin.textContent = 'Iniciar sesion';
+            btnLogin.disabled = false;
+        }
+    });
 }
 
-// Temporal: se reemplaza con llamada al backend
-// La validacion real consulta Usuario.correo y Usuario.contrasena (hash)
-// y verifica que Persona.rolId corresponda al rol 'admin'
-function validarCredenciales(usuario, contrasena) {
-    if (usuario === 'admin' && contrasena === 'admin123') {
-        return true;
-    }
-    return false;
+function mostrarAlerta(mensaje) {
+    var alerta = document.getElementById('alertaError');
+    alerta.textContent = mensaje;
+    alerta.style.display = 'block';
 }
+
+// Permitir login con Enter
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') manejarLogin();
+});

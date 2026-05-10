@@ -1,4 +1,4 @@
-using MarketSystemAPI.Data;
+ï»¿using MarketSystemAPI.Data;
 using MarketSystemAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -7,18 +7,14 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ================================================================
-// CONEXIÓN A SQL SERVER
-// No modificar — configurar en appsettings.json local
-// ================================================================
+// CONEXION A SQL SERVER
+// No modificar - configurar en appsettings.json local
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// ================================================================
-// JWT AUTENTICACIÓN
-// No modificar — compartido por toda la API
-// ================================================================
+// JWT AUTENTICACIï¿½N
+// No modificar - compartido por toda la API
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
 var jwtAudience = builder.Configuration["Jwt:Audience"]!;
@@ -42,7 +38,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // ================================================================
-// SERVICIOS MOBILE — Joseph
+// SERVICIOS MOBILE - Joseph
 // ================================================================
 
 builder.Services.AddScoped<AuthService>();
@@ -54,11 +50,15 @@ builder.Services.AddScoped<AuthService>();
 
 
 // ================================================================
-// SERVICIOS WEB — JC
+// empieza web
 // ================================================================
-
+builder.Services.AddScoped<MarketSystemAPI.Services.Web.DashboardServiceWeb>();
+builder.Services.AddScoped<MarketSystemAPI.Services.Web.AgricultoresServiceWeb>();
+builder.Services.AddScoped<MarketSystemAPI.Services.Web.PublicacionesServiceWeb>();
+builder.Services.AddScoped<MarketSystemAPI.Services.Web.ReportesServiceWeb>();
+builder.Services.AddScoped<MarketSystemAPI.Services.Web.CategoriasServiceWeb>();
 // ================================================================
-//FIN SERVICIOS WEB
+// termina web
 // ================================================================
 
 
@@ -84,7 +84,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Market System API",
         Version = "v1",
-        Description = "API para plataforma de comercio agrícola"
+        Description = "API para plataforma de comercio agrï¿½cola"
     });
 
     options.AddSecurityDefinition("Bearer", new()
@@ -116,7 +116,7 @@ builder.Services.AddSwaggerGen(options =>
 
 
 // ================================================================
-// PIPELINE HTTP — No modificar 
+// PIPELINE HTTP - No modificar 
 // ================================================================
 var app = builder.Build();
 

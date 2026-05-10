@@ -17,7 +17,7 @@
 
         <div id="alertaError" class="alertaLogin"></div>
 
-        <form id="formularioLogin">
+        <form id="formularioLogin" onsubmit="manejarLogin(); return false;">
             <div class="grupoFormulario">
                 <label for="usuario">Usuario</label>
                 <input
@@ -42,7 +42,7 @@
                 <div id="errorContrasena" class="mensajeError"></div>
             </div>
 
-            <button type="submit" class="btnIniciarSesion">Iniciar Sesion</button>
+            <button type="button" class="btnIniciarSesion btnLogin" onclick="manejarLogin()">Iniciar Sesion</button>
         </form>
     </div>
 </div>

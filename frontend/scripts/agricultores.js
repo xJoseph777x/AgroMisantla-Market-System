@@ -1,286 +1,253 @@
-// agricultores.js - Gestion de agricultores (Vendedor)
-// Tablas relacionadas: Persona, Usuario, Vendedor, Telefono, TipoTelefono, Direccion
+// agricultores.js - Gestion de agricultores conectado a la API
+// Endpoints: GET/POST/PUT/PATCH/DELETE /api/AgricultoresWeb
 
-// Verificar sesion
-var sesionGuardada = sessionStorage.getItem('adminSesion');
-if (!sesionGuardada) {
-    window.location.href = 'login.html';
+mostrarInfoAdmin();
+
+var paginaActual = 1;
+var agricultoresFiltrados = [];
+var ITEMS_POR_PAGINA = 10;
+
+// ----------------------------------------------------------------
+// Carga inicial
+// ----------------------------------------------------------------
+function cargarAgricultores() {
+    var buscar = document.getElementById('buscarAgricultor').value.trim();
+    var estado = document.getElementById('filtroEstado').value;
+
+    var ruta = '/AgricultoresWeb?buscar=' + encodeURIComponent(buscar) + '&estado=' + encodeURIComponent(estado);
+
+    apiGet(ruta)
+        .then(function(res) {
+            if (res.status === 401) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            return res.json();
+        })
+        .then(function(lista) {
+            if (!lista) return;
+            agricultoresFiltrados = lista;
+            paginaActual = 1;
+            renderizarTabla();
+            document.getElementById('contadorAgricultores').textContent = lista.length + ' agricultores';
+        })
+        .catch(function() {
+            document.getElementById('tablaAgricultores').innerHTML =
+                '<tr><td colspan="9" class="mensajeVacio">Error al conectar con el servidor</td></tr>';
+        });
 }
 
-// Datos de prueba - se reemplazan con llamadas al backend
-// Cada registro representa el JOIN de:
-// Vendedor -> Persona -> Usuario, Telefono (TipoTelefono), Direccion
-var listaAgricultores = [
-    {
-        idVendedor: 1,
-        idPersona: 1,
-        nombre: 'Milton',
-        apellido: 'David',
-        correo: 'usuario1@example.com',
-        telefono: '3001234567',
-        tipoTelefono: 'celular',
-        municipio: 'Teziutlan',
-        ciudad: 'Teziutlan',
-        estadoDireccion: 'Puebla',
-        descripcion: 'Productor de tomates y vegetales frescos',
-        fechaRegistro: '2026-04-10',
-        activo: true,
-        verificado: true
-    },
-    {
-        idVendedor: 2,
-        idPersona: 3,
-        nombre: 'Angel',
-        apellido: 'Marti',
-        correo: 'usuario3@example.com',
-        telefono: '3105551234',
-        tipoTelefono: 'celular',
-        municipio: 'Cuetzalan',
-        ciudad: 'Cuetzalan del Progreso',
-        estadoDireccion: 'Puebla',
-        descripcion: 'Cultivo de maiz y granos diversos',
-        fechaRegistro: '2026-04-15',
-        activo: true,
-        verificado: false
-    }
-];
-
-// Tipos de telefono disponibles (tabla TipoTelefono)
-var tiposTelefono = ['celular', 'casa', 'oficina', 'otro'];
-
-var modoEdicion = false;
-var idEnEdicion = null;
-
-function renderizarTabla(lista) {
+function renderizarTabla() {
     var tbody = document.getElementById('tablaAgricultores');
-    var html = '';
+    var inicio = (paginaActual - 1) * ITEMS_POR_PAGINA;
+    var pagina = agricultoresFiltrados.slice(inicio, inicio + ITEMS_POR_PAGINA);
 
-    document.getElementById('contadorAgricultores').textContent = lista.length + ' agricultores';
-
-    if (lista.length === 0) {
-        html = '<tr><td colspan="9" class="mensajeVacio">No se encontraron agricultores</td></tr>';
-    } else {
-        for (var i = 0; i < lista.length; i++) {
-            var a = lista[i];
-            var claseEstado = a.activo ? 'activo' : 'inactivo';
-            var textoEstado = a.activo ? 'activo' : 'inactivo';
-            var textoBotonEstado = a.activo ? 'Desactivar' : 'Activar';
-            var claseBotonEstado = a.activo ? 'btnNaranja' : 'btnVerde';
-            var textoVerificado = a.verificado ? 'Si' : 'No';
-
-            html += '<tr>';
-            html += '<td>' + a.idVendedor + '</td>';
-            html += '<td>' + a.nombre + ' ' + a.apellido + '</td>';
-            html += '<td>' + a.correo + '</td>';
-            html += '<td>' + a.telefono + ' (' + a.tipoTelefono + ')</td>';
-            html += '<td>' + a.municipio + ', ' + a.estadoDireccion + '</td>';
-            html += '<td>' + textoVerificado + '</td>';
-            html += '<td>' + a.fechaRegistro + '</td>';
-            html += '<td><span class="etiquetaEstado ' + claseEstado + '">' + textoEstado + '</span></td>';
-            html += '<td>';
-            html += '<button class="btn btnAzul btnPequeno" onclick="verDetalles(' + a.idVendedor + ')">Ver</button> ';
-            html += '<button class="btn btnGris btnPequeno" onclick="abrirModalEditar(' + a.idVendedor + ')">Editar</button> ';
-            html += '<button class="btn ' + claseBotonEstado + ' btnPequeno" onclick="cambiarEstado(' + a.idVendedor + ')">' + textoBotonEstado + '</button> ';
-            html += '<button class="btn btnRojo btnPequeno" onclick="eliminarAgricultor(' + a.idVendedor + ')">Eliminar</button>';
-            html += '</td>';
-            html += '</tr>';
-        }
+    if (!pagina.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="mensajeVacio">No se encontraron agricultores</td></tr>';
+        document.getElementById('paginacion').innerHTML = '';
+        return;
     }
 
-    tbody.innerHTML = html;
-}
-
-function filtrarAgricultores() {
-    var textoBusqueda = document.getElementById('buscarAgricultor').value.toLowerCase();
-    var estadoSeleccionado = document.getElementById('filtroEstado').value;
-
-    var listaFiltrada = listaAgricultores.filter(function(a) {
-        var coincideTexto = (a.nombre + ' ' + a.apellido).toLowerCase().includes(textoBusqueda)
-            || a.correo.toLowerCase().includes(textoBusqueda)
-            || a.municipio.toLowerCase().includes(textoBusqueda);
-        var coincideEstado = estadoSeleccionado === ''
-            || (estadoSeleccionado === 'activo' && a.activo)
-            || (estadoSeleccionado === 'inactivo' && !a.activo);
-        return coincideTexto && coincideEstado;
+    var html = '';
+    pagina.forEach(function(a) {
+        var claseEstado = a.activo ? 'activo' : 'inactivo';
+        var textoEstado = a.activo ? 'Activo' : 'Inactivo';
+        var verificadoTexto = a.verificado ? 'Si' : 'No';
+        html += '<tr>';
+        html += '<td>' + a.idVendedor + '</td>';
+        html += '<td>' + a.nombreCompleto + '</td>';
+        html += '<td>' + a.correo + '</td>';
+        html += '<td>' + (a.telefono || '-') + '</td>';
+        html += '<td>' + (a.municipio || '-') + '</td>';
+        html += '<td>' + verificadoTexto + '</td>';
+        html += '<td>' + formatearFecha(a.fechaRegistro) + '</td>';
+        html += '<td><span class="etiquetaEstado ' + claseEstado + '">' + textoEstado + '</span></td>';
+        html += '<td>';
+        html += '<button class="btn btnAzul btnPequeno" onclick="verDetalle(' + a.idVendedor + ')">Ver</button> ';
+        html += '<button class="btn btnNaranja btnPequeno" onclick="abrirModalEditar(' + a.idVendedor + ')">Editar</button> ';
+        html += '<button class="btn btnGris btnPequeno" onclick="cambiarEstado(' + a.idVendedor + ')">' + (a.activo ? 'Desactivar' : 'Activar') + '</button> ';
+        html += '<button class="btn btnRojo btnPequeno" onclick="eliminarAgricultor(' + a.idVendedor + ')">Eliminar</button>';
+        html += '</td>';
+        html += '</tr>';
     });
-
-    renderizarTabla(listaFiltrada);
+    tbody.innerHTML = html;
+    renderizarPaginacion(agricultoresFiltrados.length);
 }
 
+function renderizarPaginacion(total) {
+    var totalPaginas = Math.ceil(total / ITEMS_POR_PAGINA);
+    var paginacion = document.getElementById('paginacion');
+    if (totalPaginas <= 1) { paginacion.innerHTML = ''; return; }
+
+    var html = '';
+    for (var i = 1; i <= totalPaginas; i++) {
+        var clase = i === paginaActual ? 'btn btnVerde btnPequeno' : 'btn btnGris btnPequeno';
+        html += '<button class="' + clase + '" onclick="irPagina(' + i + ')">' + i + '</button> ';
+    }
+    paginacion.innerHTML = html;
+}
+
+function irPagina(n) {
+    paginaActual = n;
+    renderizarTabla();
+}
+
+// ----------------------------------------------------------------
+// Ver detalle
+// ----------------------------------------------------------------
+function verDetalle(idVendedor) {
+    apiGet('/AgricultoresWeb/' + idVendedor)
+        .then(function(res) { return res.json(); })
+        .then(function(a) {
+            var html = '';
+            html += '<div class="grupoFormulario"><label>Nombre completo</label><p>' + a.nombre + ' ' + a.apellido + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Correo</label><p>' + a.correo + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Telefono</label><p>' + (a.telefono || '-') + ' (' + (a.tipoTelefono || '-') + ')</p></div>';
+            html += '<div class="grupoFormulario"><label>Ubicacion</label><p>' + (a.municipio || '-') + (a.ciudad ? ', ' + a.ciudad : '') + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Descripcion</label><p>' + (a.descripcion || 'Sin descripcion') + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Verificado</label><p>' + (a.verificado ? 'Si' : 'No') + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Fecha de registro</label><p>' + formatearFecha(a.fechaRegistro) + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Estado</label><p>' + (a.activo ? 'Activo' : 'Inactivo') + '</p></div>';
+            document.getElementById('contenidoDetalles').innerHTML = html;
+            document.getElementById('modalDetalles').style.display = 'flex';
+        })
+        .catch(function() { alert('Error al cargar el detalle'); });
+}
+
+// ----------------------------------------------------------------
+// Modales
+// ----------------------------------------------------------------
 function abrirModalAgregar() {
-    modoEdicion = false;
-    idEnEdicion = null;
     document.getElementById('tituloModal').textContent = 'Agregar Agricultor';
     document.getElementById('formularioAgricultor').reset();
     document.getElementById('idAgricultor').value = '';
     document.getElementById('grupoContrasena').style.display = 'block';
-    limpiarErroresModal();
-    document.getElementById('modalAgricultor').classList.add('visible');
+    limpiarErrores();
+    document.getElementById('modalAgricultor').style.display = 'flex';
 }
 
-function abrirModalEditar(id) {
-    var agricultor = listaAgricultores.find(function(a) { return a.idVendedor === id; });
-    if (!agricultor) return;
-
-    modoEdicion = true;
-    idEnEdicion = id;
-    document.getElementById('tituloModal').textContent = 'Editar Agricultor';
-    document.getElementById('idAgricultor').value = agricultor.idVendedor;
-    document.getElementById('nombre').value = agricultor.nombre;
-    document.getElementById('apellido').value = agricultor.apellido;
-    document.getElementById('correo').value = agricultor.correo;
-    document.getElementById('telefono').value = agricultor.telefono;
-    document.getElementById('tipoTelefono').value = agricultor.tipoTelefono;
-    document.getElementById('municipio').value = agricultor.municipio;
-    document.getElementById('ciudad').value = agricultor.ciudad;
-    document.getElementById('descripcion').value = agricultor.descripcion;
-    document.getElementById('verificado').checked = agricultor.verificado;
-    document.getElementById('grupoContrasena').style.display = 'none';
-    limpiarErroresModal();
-    document.getElementById('modalAgricultor').classList.add('visible');
+function abrirModalEditar(idVendedor) {
+    apiGet('/AgricultoresWeb/' + idVendedor)
+        .then(function(res) { return res.json(); })
+        .then(function(a) {
+            document.getElementById('tituloModal').textContent = 'Editar Agricultor';
+            document.getElementById('idAgricultor').value = a.idVendedor;
+            document.getElementById('nombre').value = a.nombre;
+            document.getElementById('apellido').value = a.apellido;
+            document.getElementById('correo').value = a.correo;
+            document.getElementById('contrasena').value = '';
+            document.getElementById('telefono').value = a.telefono;
+            document.getElementById('tipoTelefono').value = a.tipoTelefono || 'celular';
+            document.getElementById('municipio').value = a.municipio;
+            document.getElementById('ciudad').value = a.ciudad || '';
+            document.getElementById('descripcion').value = a.descripcion || '';
+            document.getElementById('verificado').checked = a.verificado;
+            document.getElementById('grupoContrasena').style.display = 'block';
+            limpiarErrores();
+            document.getElementById('modalAgricultor').style.display = 'flex';
+        })
+        .catch(function() { alert('Error al cargar el agricultor'); });
 }
 
 function cerrarModal() {
-    document.getElementById('modalAgricultor').classList.remove('visible');
-}
-
-function limpiarErroresModal() {
-    var idsErrores = [
-        'errorNombre', 'errorApellido', 'errorCorreo',
-        'errorTelefono', 'errorMunicipio', 'errorDescripcion',
-        'errorContrasena'
-    ];
-    for (var i = 0; i < idsErrores.length; i++) {
-        document.getElementById(idsErrores[i]).textContent = '';
-    }
-}
-
-function guardarAgricultor() {
-    limpiarErroresModal();
-    var hayError = false;
-
-    var nombre = document.getElementById('nombre').value.trim();
-    var apellido = document.getElementById('apellido').value.trim();
-    var correo = document.getElementById('correo').value.trim();
-    var telefono = document.getElementById('telefono').value.trim();
-    var tipoTelefono = document.getElementById('tipoTelefono').value;
-    var municipio = document.getElementById('municipio').value.trim();
-    var ciudad = document.getElementById('ciudad').value.trim();
-    var descripcion = document.getElementById('descripcion').value.trim();
-    var verificado = document.getElementById('verificado').checked;
-    var contrasena = document.getElementById('contrasena').value.trim();
-
-    if (nombre === '') { document.getElementById('errorNombre').textContent = 'El nombre es obligatorio'; hayError = true; }
-    if (apellido === '') { document.getElementById('errorApellido').textContent = 'El apellido es obligatorio'; hayError = true; }
-    if (correo === '') { document.getElementById('errorCorreo').textContent = 'El correo es obligatorio'; hayError = true; }
-    if (telefono === '') { document.getElementById('errorTelefono').textContent = 'El telefono es obligatorio'; hayError = true; }
-    if (municipio === '') { document.getElementById('errorMunicipio').textContent = 'El municipio es obligatorio'; hayError = true; }
-    if (descripcion === '') { document.getElementById('errorDescripcion').textContent = 'La descripcion es obligatoria'; hayError = true; }
-    if (!modoEdicion && contrasena === '') { document.getElementById('errorContrasena').textContent = 'La contraseña es obligatoria'; hayError = true; }
-
-    if (hayError) return;
-
-    // Guardar en el backend
-    // POST /api/vendedores -> inserta en Persona, Usuario, Vendedor, Telefono, Direccion
-    if (modoEdicion) {
-        var indice = listaAgricultores.findIndex(function(a) { return a.idVendedor === idEnEdicion; });
-        if (indice !== -1) {
-            listaAgricultores[indice].nombre = nombre;
-            listaAgricultores[indice].apellido = apellido;
-            listaAgricultores[indice].correo = correo;
-            listaAgricultores[indice].telefono = telefono;
-            listaAgricultores[indice].tipoTelefono = tipoTelefono;
-            listaAgricultores[indice].municipio = municipio;
-            listaAgricultores[indice].ciudad = ciudad;
-            listaAgricultores[indice].descripcion = descripcion;
-            listaAgricultores[indice].verificado = verificado;
-        }
-        alert('Agricultor actualizado correctamente');
-    } else {
-        var nuevoId = listaAgricultores.length > 0
-            ? Math.max.apply(null, listaAgricultores.map(function(a) { return a.idVendedor; })) + 1
-            : 1;
-        listaAgricultores.push({
-            idVendedor: nuevoId,
-            idPersona: nuevoId + 10,
-            nombre: nombre,
-            apellido: apellido,
-            correo: correo,
-            telefono: telefono,
-            tipoTelefono: tipoTelefono,
-            municipio: municipio,
-            ciudad: ciudad,
-            estadoDireccion: '',
-            descripcion: descripcion,
-            fechaRegistro: new Date().toISOString().split('T')[0],
-            activo: true,
-            verificado: verificado
-        });
-        alert('Agricultor registrado. Credenciales -> Correo: ' + correo + ' / Contraseña: ' + contrasena);
-    }
-
-    cerrarModal();
-    renderizarTabla(listaAgricultores);
-}
-
-function cambiarEstado(id) {
-    var agricultor = listaAgricultores.find(function(a) { return a.idVendedor === id; });
-    if (!agricultor) return;
-
-    var accion = agricultor.activo ? 'desactivar' : 'activar';
-    if (confirm('¿Desea ' + accion + ' a ' + agricultor.nombre + ' ' + agricultor.apellido + '?')) {
-        // Actualizar Usuario.activo en el backend
-        agricultor.activo = !agricultor.activo;
-        renderizarTabla(listaAgricultores);
-    }
-}
-
-function eliminarAgricultor(id) {
-    var agricultor = listaAgricultores.find(function(a) { return a.idVendedor === id; });
-    if (!agricultor) return;
-
-    if (confirm('¿Esta seguro que desea eliminar a ' + agricultor.nombre + ' ' + agricultor.apellido + '? Esta accion no se puede deshacer.')) {
-        // Eliminar en el backend - elimina en cascada: Persona -> Usuario, Vendedor, Telefono, Direccion
-        listaAgricultores = listaAgricultores.filter(function(a) { return a.idVendedor !== id; });
-        renderizarTabla(listaAgricultores);
-    }
-}
-
-function verDetalles(id) {
-    var a = listaAgricultores.find(function(a) { return a.idVendedor === id; });
-    if (!a) return;
-
-    var textoVerificado = a.verificado ? 'Si' : 'No';
-    var textoEstado = a.activo ? 'activo' : 'inactivo';
-
-    var html = '<table style="width:100%; border-collapse: collapse; font-size: 13px;">';
-    html += '<tr><td style="padding:8px; font-weight:bold; width:38%; color:#555; border-bottom:1px solid #eee;">ID Vendedor:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + a.idVendedor + '</td></tr>';
-    html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555; border-bottom:1px solid #eee;">Nombre completo:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + a.nombre + ' ' + a.apellido + '</td></tr>';
-    html += '<tr><td style="padding:8px; font-weight:bold; color:#555; border-bottom:1px solid #eee;">Correo:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + a.correo + '</td></tr>';
-    html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555; border-bottom:1px solid #eee;">Telefono:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + a.telefono + ' (' + a.tipoTelefono + ')</td></tr>';
-    html += '<tr><td style="padding:8px; font-weight:bold; color:#555; border-bottom:1px solid #eee;">Ubicacion:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + a.municipio + ', ' + (a.ciudad || '') + ', ' + (a.estadoDireccion || '') + '</td></tr>';
-    html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555; border-bottom:1px solid #eee;">Descripcion:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + a.descripcion + '</td></tr>';
-    html += '<tr><td style="padding:8px; font-weight:bold; color:#555; border-bottom:1px solid #eee;">Verificado:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + textoVerificado + '</td></tr>';
-    html += '<tr style="background:#f9f9f9;"><td style="padding:8px; font-weight:bold; color:#555; border-bottom:1px solid #eee;">Fecha de registro:</td><td style="padding:8px; border-bottom:1px solid #eee;">' + a.fechaRegistro + '</td></tr>';
-    html += '<tr><td style="padding:8px; font-weight:bold; color:#555;">Estado:</td><td style="padding:8px;"><span class="etiquetaEstado ' + (a.activo ? 'activo' : 'inactivo') + '">' + textoEstado + '</span></td></tr>';
-    html += '</table>';
-
-    document.getElementById('contenidoDetalles').innerHTML = html;
-    document.getElementById('modalDetalles').classList.add('visible');
+    document.getElementById('modalAgricultor').style.display = 'none';
 }
 
 function cerrarModalDetalles() {
-    document.getElementById('modalDetalles').classList.remove('visible');
+    document.getElementById('modalDetalles').style.display = 'none';
 }
 
-function cerrarSesion() {
-    if (confirm('¿Desea cerrar la sesion?')) {
-        sessionStorage.removeItem('adminSesion');
-        window.location.href = 'login.html';
-    }
+// ----------------------------------------------------------------
+// Guardar (crear o editar)
+// ----------------------------------------------------------------
+function guardarAgricultor() {
+    var id = document.getElementById('idAgricultor').value;
+    var cuerpo = {
+        nombre: document.getElementById('nombre').value.trim(),
+        apellido: document.getElementById('apellido').value.trim(),
+        correo: document.getElementById('correo').value.trim(),
+        contrasena: document.getElementById('contrasena').value.trim(),
+        telefono: document.getElementById('telefono').value.trim(),
+        tipoTelefono: document.getElementById('tipoTelefono').value,
+        municipio: document.getElementById('municipio').value.trim(),
+        ciudad: document.getElementById('ciudad').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim(),
+        verificado: document.getElementById('verificado').checked
+    };
+
+    limpiarErrores();
+    var hayError = false;
+    if (!cuerpo.nombre) { document.getElementById('errorNombre').textContent = 'Campo obligatorio'; hayError = true; }
+    if (!cuerpo.apellido) { document.getElementById('errorApellido').textContent = 'Campo obligatorio'; hayError = true; }
+    if (!cuerpo.correo) { document.getElementById('errorCorreo').textContent = 'Campo obligatorio'; hayError = true; }
+    if (!id && !cuerpo.contrasena) { document.getElementById('errorContrasena').textContent = 'Campo obligatorio'; hayError = true; }
+    if (!cuerpo.telefono) { document.getElementById('errorTelefono').textContent = 'Campo obligatorio'; hayError = true; }
+    if (!cuerpo.municipio) { document.getElementById('errorMunicipio').textContent = 'Campo obligatorio'; hayError = true; }
+    if (hayError) return;
+
+    var promesa = id
+        ? apiPut('/AgricultoresWeb/' + id, cuerpo)
+        : apiPost('/AgricultoresWeb', cuerpo);
+
+    promesa
+        .then(function(res) { return res.json().then(function(d) { return { status: res.status, data: d }; }); })
+        .then(function(resp) {
+            if (resp.status === 200 || resp.status === 201) {
+                cerrarModal();
+                cargarAgricultores();
+            } else {
+                alert(resp.data.mensaje || 'Error al guardar');
+            }
+        })
+        .catch(function() { alert('Error al conectar con el servidor'); });
 }
 
-document.getElementById('buscarAgricultor').addEventListener('input', filtrarAgricultores);
-document.getElementById('filtroEstado').addEventListener('change', filtrarAgricultores);
+// ----------------------------------------------------------------
+// Acciones
+// ----------------------------------------------------------------
+function cambiarEstado(idVendedor) {
+    if (!confirm('¿Cambiar el estado de este agricultor?')) return;
+    apiPatch('/AgricultoresWeb/' + idVendedor + '/estado', {})
+        .then(function() { cargarAgricultores(); })
+        .catch(function() { alert('Error al cambiar estado'); });
+}
 
-renderizarTabla(listaAgricultores);
+function eliminarAgricultor(idVendedor) {
+    if (!confirm('¿Eliminar este agricultor? Se eliminaran todos sus datos.')) return;
+    apiDelete('/AgricultoresWeb/' + idVendedor)
+        .then(function(res) { return res.json().then(function(d) { return { status: res.status, data: d }; }); })
+        .then(function(resp) {
+            if (resp.status === 200) {
+                cargarAgricultores();
+            } else {
+                alert(resp.data.mensaje || 'Error al eliminar');
+            }
+        })
+        .catch(function() { alert('Error al conectar con el servidor'); });
+}
+
+// ----------------------------------------------------------------
+// Filtros y utilidades
+// ----------------------------------------------------------------
+document.getElementById('buscarAgricultor').addEventListener('input', function() {
+    cargarAgricultores();
+});
+
+document.getElementById('filtroEstado').addEventListener('change', function() {
+    cargarAgricultores();
+});
+
+function limpiarErrores() {
+    var errores = ['errorNombre','errorApellido','errorCorreo','errorTelefono','errorMunicipio','errorDescripcion','errorContrasena'];
+    errores.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = '';
+    });
+}
+
+function formatearFecha(fechaStr) {
+    if (!fechaStr) return '';
+    return fechaStr.substring(0, 10);
+}
+
+cargarAgricultores();
