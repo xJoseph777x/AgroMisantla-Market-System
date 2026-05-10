@@ -29,7 +29,6 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // empieza web
-        // PERSONA
         modelBuilder.Entity<Persona>(entity =>
         {
             entity.ToTable("Persona");
@@ -102,11 +101,13 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfiguration(new EstadoReporteConfigurationWeb());
         modelBuilder.ApplyConfiguration(new ReporteVendedorConfigurationWeb());
         // termina web
+
         base.OnModelCreating(modelBuilder);
 
         // Aplica todas las clases que hereden de IEntityTypeConfiguration automáticamente
         // Cada archivo dentro de configuraciones debe implementar IEntityTypeConfiguration<T> 
         // para que esta función los detecte y aplique las configuraciones correspondientes en todo los demás modelos.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
     }
 }

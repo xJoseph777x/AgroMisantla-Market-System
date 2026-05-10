@@ -7,18 +7,14 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ================================================================
 // CONEXION A SQL SERVER
 // No modificar - configurar en appsettings.json local
-// ================================================================
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// ================================================================
 // JWT AUTENTICACI�N
 // No modificar - compartido por toda la API
-// ================================================================
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
 var jwtAudience = builder.Configuration["Jwt:Audience"]!;
