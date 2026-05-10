@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicaciones - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="../estilos/estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Barra lateral -->
+    <aside class="barraLateral">
+        <div class="logo">
+            <h2>AgroMisantla</h2>
+            <p>Panel Admin</p>
+        </div>
+        <nav>
+            <a href="principal.html">Inicio</a>
+            <a href="agricultores.html">Agricultores</a>
+            <a href="publicaciones.html" class="activo">Publicaciones</a>
+            <a href="reportes.html">Reportes</a>
+            <a href="categorias.html">Categorias</a>
+        </nav>
+        <div class="cerrarSesion">
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenidoPrincipal">
+        <div class="encabezadoPagina">
+            <h1>Gestion de Publicaciones</h1>
+            <div class="infoAdmin" id="infoAdmin"></div>
+        </div>
+
+        <div class="cuerpoContenido">
+
+            <!-- Filtros -->
+            <div class="barraFiltros">
+                <input type="text" id="buscarPublicacion" placeholder="Buscar por nombre o agricultor..." style="width: 270px;">
+                <!-- Producto.activo: disponible | agotado | descontinuado -->
+                <select id="filtroEstadoPublicacion">
+                    <option value="">Todos los estados</option>
+                    <option value="disponible">Disponible</option>
+                    <option value="agotado">Agotado</option>
+                    <option value="descontinuado">Descontinuado</option>
+                </select>
+                <!-- Categoria.nombre segun tabla Categoria -->
+                <select id="filtroCategoria">
+                    <option value="">Todas las categorias</option>
+                    <option value="Frutas">Frutas</option>
+                    <option value="Vegetales">Vegetales</option>
+                    <option value="Granos">Granos</option>
+                    <option value="Lacteos">Lacteos</option>
+                </select>
+            </div>
+
+            <!-- Tabla de publicaciones -->
+            <!-- Fuente: Producto JOIN Vendedor JOIN Persona JOIN Categoria -->
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Lista de Publicaciones</h2>
+                    <span id="contadorPublicaciones" style="font-size: 13px; color: #777;">0 publicaciones</span>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Agricultor</th>
+                            <th>Categoria</th>
+                            <th>Precio</th>
+                            <th>Existencias</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPublicaciones">
+                        <tr>
+                            <td colspan="9" class="mensajeVacio">Cargando publicaciones...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="paginacion" id="paginacion"></div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Modal ver detalles de publicacion -->
+<div class="fondoModal" id="modalDetallesPublicacion">
+    <div class="cajaModal grande">
+        <div class="encabezadoModal">
+            <h3>Detalles de la Publicacion</h3>
+            <button class="btnCerrarModal" onclick="cerrarModalDetalles()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal" id="contenidoDetallesPublicacion">
+        </div>
+        <div class="pieModal">
+            <button class="btn btnGris" onclick="cerrarModalDetalles()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script src="../scripts/config.js"></script>
+<script src="../scripts/publicaciones.js"></script>
+
+</body>
+</html>

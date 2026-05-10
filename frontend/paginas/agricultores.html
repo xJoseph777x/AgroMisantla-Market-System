@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agricultores - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="../estilos/estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Barra lateral -->
+    <aside class="barraLateral">
+        <div class="logo">
+            <h2>AgroMisantla</h2>
+            <p>Panel Admin</p>
+        </div>
+        <nav>
+            <a href="principal.html">Inicio</a>
+            <a href="agricultores.html" class="activo">Agricultores</a>
+            <a href="publicaciones.html">Publicaciones</a>
+            <a href="reportes.html">Reportes</a>
+            <a href="categorias.html">Categorias</a>
+        </nav>
+        <div class="cerrarSesion">
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenidoPrincipal">
+        <div class="encabezadoPagina">
+            <h1>Gestion de Agricultores</h1>
+            <div class="infoAdmin" id="infoAdmin"></div>
+        </div>
+
+        <div class="cuerpoContenido">
+
+            <!-- Filtros y boton agregar -->
+            <div class="barraFiltros">
+                <input type="text" id="buscarAgricultor" placeholder="Buscar por nombre, correo o municipio..." style="width: 280px;">
+                <select id="filtroEstado">
+                    <option value="">Todos los estados</option>
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+                <button class="btn btnVerde" onclick="abrirModalAgregar()">+ Agregar Agricultor</button>
+            </div>
+
+            <!-- Tabla de agricultores -->
+            <!-- Fuente: JOIN Vendedor, Persona, Usuario, Telefono, TipoTelefono, Direccion -->
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Lista de Agricultores</h2>
+                    <span id="contadorAgricultores" style="font-size: 13px; color: #777;">0 agricultores</span>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre completo</th>
+                            <th>Correo</th>
+                            <th>Telefono</th>
+                            <th>Ubicacion</th>
+                            <th>Verificado</th>
+                            <th>Fecha registro</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAgricultores">
+                        <tr>
+                            <td colspan="9" class="mensajeVacio">Cargando agricultores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="paginacion" id="paginacion"></div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Modal agregar / editar agricultor -->
+<div class="fondoModal" id="modalAgricultor">
+    <div class="cajaModal grande">
+        <div class="encabezadoModal">
+            <h3 id="tituloModal">Agregar Agricultor</h3>
+            <button class="btnCerrarModal" onclick="cerrarModal()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal">
+            <form id="formularioAgricultor">
+                <input type="hidden" id="idAgricultor">
+
+                <!-- Persona.nombre y Persona.apellido -->
+                <div class="filaFormulario">
+                    <div class="grupoFormulario">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" placeholder="Nombre">
+                        <div id="errorNombre" class="mensajeError"></div>
+                    </div>
+                    <div class="grupoFormulario">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" id="apellido" placeholder="Apellido">
+                        <div id="errorApellido" class="mensajeError"></div>
+                    </div>
+                </div>
+
+                <!-- Usuario.correo -->
+                <div class="grupoFormulario">
+                    <label for="correo">Correo electronico</label>
+                    <input type="email" id="correo" placeholder="correo@ejemplo.com">
+                    <div id="errorCorreo" class="mensajeError"></div>
+                </div>
+
+                <!-- Telefono.numero + TipoTelefono.nombre -->
+                <div class="filaFormulario">
+                    <div class="grupoFormulario">
+                        <label for="telefono">Numero de telefono</label>
+                        <input type="text" id="telefono" placeholder="3001234567">
+                        <div id="errorTelefono" class="mensajeError"></div>
+                    </div>
+                    <div class="grupoFormulario">
+                        <label for="tipoTelefono">Tipo de telefono</label>
+                        <select id="tipoTelefono">
+                            <option value="celular">Celular</option>
+                            <option value="casa">Casa</option>
+                            <option value="oficina">Oficina</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Direccion.municipio + Direccion.ciudad -->
+                <div class="filaFormulario">
+                    <div class="grupoFormulario">
+                        <label for="municipio">Municipio</label>
+                        <input type="text" id="municipio" placeholder="Municipio de origen">
+                        <div id="errorMunicipio" class="mensajeError"></div>
+                    </div>
+                    <div class="grupoFormulario">
+                        <label for="ciudad">Ciudad / Estado</label>
+                        <input type="text" id="ciudad" placeholder="Ciudad (opcional)">
+                    </div>
+                </div>
+
+                <!-- Vendedor.descripcion -->
+                <div class="grupoFormulario">
+                    <label for="descripcion">Descripcion del agricultor</label>
+                    <textarea id="descripcion" placeholder="Que produce, zona de cultivo..."></textarea>
+                    <div id="errorDescripcion" class="mensajeError"></div>
+                </div>
+
+                <!-- Usuario.contrasena + Vendedor.verificado -->
+                <div class="filaFormulario">
+                    <div class="grupoFormulario" id="grupoContrasena">
+                        <label for="contrasena">Contraseña inicial</label>
+                        <input type="password" id="contrasena" placeholder="Contraseña">
+                        <div id="errorContrasena" class="mensajeError"></div>
+                    </div>
+                    <div class="grupoFormulario" style="display: flex; align-items: flex-end; padding-bottom: 4px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 13px; color: #555; cursor: pointer;">
+                            <input type="checkbox" id="verificado">
+                            Agricultor verificado
+                        </label>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+        <div class="pieModal">
+            <button class="btn btnGris" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btnVerde" onclick="guardarAgricultor()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ver detalles -->
+<div class="fondoModal" id="modalDetalles">
+    <div class="cajaModal grande">
+        <div class="encabezadoModal">
+            <h3>Detalles del Agricultor</h3>
+            <button class="btnCerrarModal" onclick="cerrarModalDetalles()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal" id="contenidoDetalles">
+        </div>
+        <div class="pieModal">
+            <button class="btn btnGris" onclick="cerrarModalDetalles()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script src="../scripts/config.js"></script>
+<script src="../scripts/agricultores.js"></script>
+
+</body>
+</html>

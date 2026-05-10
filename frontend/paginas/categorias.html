@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="../estilos/estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+
+    <!-- Barra lateral -->
+    <aside class="barraLateral">
+        <div class="logo">
+            <h2>AgroMisantla</h2>
+            <p>Panel Admin</p>
+        </div>
+        <nav>
+            <a href="principal.html">Inicio</a>
+            <a href="agricultores.html">Agricultores</a>
+            <a href="publicaciones.html">Publicaciones</a>
+            <a href="reportes.html">Reportes</a>
+            <a href="categorias.html" class="activo">Categorias</a>
+        </nav>
+        <div class="cerrarSesion">
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenidoPrincipal">
+        <div class="encabezadoPagina">
+            <h1>Gestion de Categorias</h1>
+            <div class="infoAdmin" id="infoAdmin"></div>
+        </div>
+
+        <div class="cuerpoContenido">
+
+            <!-- Filtro y boton agregar -->
+            <div class="barraFiltros">
+                <input type="text" id="buscarCategoria" placeholder="Buscar categoria..." style="width: 250px;">
+                <button class="btn btnVerde" onclick="abrirModalAgregar()">+ Nueva Categoria</button>
+            </div>
+
+            <!-- Tabla de categorias -->
+            <!-- Fuente: Categoria LEFT JOIN Producto (COUNT por categoria) -->
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Lista de Categorias</h2>
+                    <span id="contadorCategorias" style="font-size: 13px; color: #777;">0 categorias</span>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripcion</th>
+                            <th>Productos</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCategorias">
+                        <tr>
+                            <td colspan="6" class="mensajeVacio">Cargando categorias...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Modal agregar / editar categoria -->
+<div class="fondoModal" id="modalCategoria">
+    <div class="cajaModal">
+        <div class="encabezadoModal">
+            <h3 id="tituloModalCategoria">Nueva Categoria</h3>
+            <button class="btnCerrarModal" onclick="cerrarModal()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal">
+            <form id="formularioCategoria">
+                <input type="hidden" id="idCategoria">
+
+                <!-- Categoria.nombre -->
+                <div class="grupoFormulario">
+                    <label for="nombreCategoria">Nombre de la categoria</label>
+                    <input type="text" id="nombreCategoria" placeholder="Ej: Frutas, Vegetales...">
+                    <div id="errorNombreCategoria" class="mensajeError"></div>
+                </div>
+
+                <!-- Categoria.descripcion -->
+                <div class="grupoFormulario">
+                    <label for="descripcionCategoria">Descripcion</label>
+                    <textarea id="descripcionCategoria" placeholder="Descripcion de la categoria..."></textarea>
+                    <div id="errorDescripcionCategoria" class="mensajeError"></div>
+                </div>
+            </form>
+        </div>
+        <div class="pieModal">
+            <button class="btn btnGris" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btnVerde" onclick="guardarCategoria()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<script src="../scripts/config.js"></script>
+<script src="../scripts/categorias.js"></script>
+
+</body>
+</html>
