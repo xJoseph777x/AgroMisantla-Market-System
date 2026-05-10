@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.marketsystem.repository.AuthRepository
 import com.example.marketsystem.utils.TokenManager
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -13,28 +14,23 @@ class LoginViewModel(
     private val tokenManager: TokenManager
 ) : ViewModel() {
 
-    // Estado para mostrar el progreso (ProgressBar)
+    // --- PROPIEDADES CORREGIDAS ---
+    private val _userRolId = MutableStateFlow(3) // 3 = Cliente por defecto
+    val userRolId: StateFlow<Int> = _userRolId.asStateFlow()
+
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading.asStateFlow()
 
-    // Estado para mensajes de error (Pop-ups o texto rojo)
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage = _errorMessage.asStateFlow()
 
-    // Estados de navegación según idRol
     private val _navigateToVendedor = MutableStateFlow(false)
     val navigateToVendedor = _navigateToVendedor.asStateFlow()
 
     private val _navigateToCliente = MutableStateFlow(false)
     val navigateToCliente = _navigateToCliente.asStateFlow()
 
-    /**
-     * Ejecuta la lógica de inicio de sesión conectando con el repositorio
-     * @param correo Email ingresado por el usuario
-     * @param contrasena Clave ingresada por el usuario
-     */
     fun login(correo: String, contrasena: String) {
-        // Validaciones básicas antes de llamar a la API
         if (correo.isBlank() || contrasena.isBlank()) {
             _errorMessage.value = "Por favor, completa todos los campos"
             return
@@ -47,29 +43,24 @@ class LoginViewModel(
             val result = repository.login(correo, contrasena)
 
             result.onSuccess { response ->
-                // 1. Guardar el token JWT en el teléfono
+                // 1. Guardar token
                 tokenManager.saveToken(response.token)
 
-                // 2. Lógica de redirección por idRol
-                // 2 = Vendedor, 3 = Cliente
+                // 2. ACTUALIZAR EL IDROL (Vital para el PerfilScreen)
+                _userRolId.value = response.idRol
+
+                // 3. Lógica de redirección
                 when (response.idRol) {
                     2 -> _navigateToVendedor.value = true
                     3 -> _navigateToCliente.value = true
-                    else -> _errorMessage.value = "Rol de usuario no autorizado para esta plataforma"
+                    else -> _errorMessage.value = "Rol no autorizado"
                 }
             }.onFailure { exception ->
-                // Captura los errores definidos en el backend (401, 404, etc.)
-                _errorMessage.value = exception.message ?: "Error de conexión con el servidor"
+                _errorMessage.value = exception.message ?: "Error de conexión"
             }
-
             _isLoading.value = false
         }
     }
 
-    /**
-     * Limpia el mensaje de error después de ser mostrado en la UI
-     */
-    fun clearError() {
-        _errorMessage.value = null
-    }
+    fun clearError() { _errorMessage.value = null }
 }

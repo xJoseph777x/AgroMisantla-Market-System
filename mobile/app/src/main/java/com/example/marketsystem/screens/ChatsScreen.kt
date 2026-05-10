@@ -14,7 +14,7 @@ fun ChatsScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF2C2C1A)), // Color de fondo oscuro de tu diseño
+            .background(Color(0xFF2C2C1A)), // Color de fondo oscuro
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

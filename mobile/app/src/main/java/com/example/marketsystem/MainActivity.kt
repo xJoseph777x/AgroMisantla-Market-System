@@ -19,6 +19,7 @@ import com.example.marketsystem.ui.theme.MarketSystemTheme
 import com.example.marketsystem.utils.TokenManager
 import com.example.marketsystem.viewmodel.LoginViewModel
 import com.example.marketsystem.viewmodel.RegisterViewModel
+import com.example.marketsystem.navigation.MainAppScaffold
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,18 +49,18 @@ fun MarketSystemApp(
 ) {
     val navController = rememberNavController()
 
-    // Observamos los estados de navegación del Login
+    // Observamos los estados (Asegúrate de que el ViewModel ahora guarde el idRol)
     val navigateToVendedor by loginViewModel.navigateToVendedor.collectAsState()
     val navigateToCliente by loginViewModel.navigateToCliente.collectAsState()
 
-    // Manejo de navegación tras login exitoso
+    // Necesitamos capturar el idRol que guardaste en el ViewModel tras el login exitoso
+    // Supongamos que tienes un StateFlow llamado 'userRolId' en tu LoginViewModel
+    val userRolId by loginViewModel.userRolId.collectAsState()
+
     LaunchedEffect(navigateToVendedor, navigateToCliente) {
-        if (navigateToVendedor) {
-            navController.navigate("vendedor_home") {
-                popUpTo("login") { inclusive = true }
-            }
-        } else if (navigateToCliente) {
-            navController.navigate("cliente_home") {
+        if (navigateToVendedor || navigateToCliente) {
+            // Ambos van a "main", el Scaffold se encarga del resto
+            navController.navigate("main") {
                 popUpTo("login") { inclusive = true }
             }
         }
@@ -69,34 +70,25 @@ fun MarketSystemApp(
         navController = navController,
         startDestination = "login"
     ) {
-        // Pantalla de Inicio de Sesión
         composable("login") {
             LoginScreen(
                 viewModel = loginViewModel,
-                onNavigateToRegister = {
-                    navController.navigate("registro")
-                }
+                onNavigateToRegister = { navController.navigate("registro") }
             )
         }
 
-        // Pantalla de Registro de Clientes
         composable("registro") {
             RegisterScreen(
                 viewModel = registerViewModel,
-                onNavigateBack = {
-                    navController.popBackStack() // Regresa al Login
-                }
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 
-        // --- Temporales (Para evitar errores de compilación) ---
-
-        composable("vendedor_home") {
-            Text("Bienvenido: Panel de Vendedor (En construcción)")
-        }
-
-        composable("cliente_home") {
-            Text("Bienvenido: Panel de Cliente (En construcción)")
+        // Esta es la nueva ruta que carga el diseño de AgroMisantla
+        composable("main") {
+            // Llamamos al archivo que creamos en el paso anterior (AppNavigation.kt)
+            // Importa: com.example.marketsystem.navigation.MainAppScaffold
+            MainAppScaffold(idRol = userRolId)
         }
     }
 }
