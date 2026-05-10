@@ -1,4 +1,4 @@
-﻿namespace MarketSystemAPI.Models;
+namespace MarketSystemAPI.Models;
 
 public class Cliente
 {

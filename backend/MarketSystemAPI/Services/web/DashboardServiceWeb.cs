@@ -13,7 +13,6 @@ public class DashboardServiceWeb
         _db = db;
     }
 
-    // Conteos generales para las tarjetas del dashboard
     public async Task<DashboardStatsWeb> ObtenerStatsAsync()
     {
         var totalAgricultores = await _db.Vendedores.CountAsync();
@@ -32,7 +31,6 @@ public class DashboardServiceWeb
         };
     }
 
-    // Ultimos 5 agricultores registrados
     public async Task<List<AgricultorListadoWeb>> ObtenerAgricultoresRecientesAsync()
     {
         var vendedores = await _db.Vendedores
@@ -46,12 +44,10 @@ public class DashboardServiceWeb
 
         foreach (var v in vendedores)
         {
-            // Telefono principal
             var telefono = await _db.Telefonos
                 .Include(t => t.TipoTelefono)
                 .FirstOrDefaultAsync(t => t.IdPersona == v.IdPersona);
 
-            // Direccion principal
             var direccion = await _db.Direcciones
                 .FirstOrDefaultAsync(d => d.IdPersona == v.IdPersona && d.Principal);
 
@@ -74,7 +70,6 @@ public class DashboardServiceWeb
         return resultado;
     }
 
-    // Reportes pendientes y en revision para el dashboard
     public async Task<List<ReporteListadoWeb>> ObtenerReportesPendientesAsync()
     {
         var reportes = await _db.ReportesVendedor

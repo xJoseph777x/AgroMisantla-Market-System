@@ -14,7 +14,6 @@ public class CategoriasServiceWeb
         _db = db;
     }
 
-    // Listado con conteo de productos por categoria
     public async Task<List<CategoriaListadoWeb>> ListarAsync(string? buscar)
     {
         var categorias = await _db.Categorias
@@ -40,7 +39,6 @@ public class CategoriasServiceWeb
         }).ToList();
     }
 
-    // Crear categoria nueva
     public async Task<(bool exito, string mensaje)> CrearAsync(CategoriaFormWeb request)
     {
         bool nombreExiste = await _db.Categorias
@@ -61,7 +59,6 @@ public class CategoriasServiceWeb
         return (true, "Categoria creada correctamente");
     }
 
-    // Editar categoria existente
     public async Task<(bool exito, string mensaje)> EditarAsync(int idCategoria, CategoriaFormWeb request)
     {
         var categoria = await _db.Categorias.FindAsync(idCategoria);
@@ -79,7 +76,6 @@ public class CategoriasServiceWeb
         return (true, "Categoria actualizada correctamente");
     }
 
-    // Activar o desactivar categoria
     public async Task<(bool exito, string mensaje)> CambiarEstadoAsync(int idCategoria)
     {
         var categoria = await _db.Categorias.FindAsync(idCategoria);
@@ -92,7 +88,6 @@ public class CategoriasServiceWeb
         return (true, $"Categoria {estado} correctamente");
     }
 
-    // Eliminar categoria si no tiene productos asociados
     public async Task<(bool exito, string mensaje)> EliminarAsync(int idCategoria)
     {
         var categoria = await _db.Categorias
