@@ -1,0 +1,469 @@
+-- ===================================================================
+-- MARKET SYSTEM - Script de Base de Datos SQL Server (VERSIÓN CORREGIDA)
+-- ===================================================================
+-- Base de datos para plataforma de comercio agrícola
+-- Fecha: 2025
+-- ===================================================================
+
+CREATE DATABASE market_db;
+GO
+
+USE market_db;
+GO
+
+-- ===================================================================
+-- 1. TABLA ROL
+-- ===================================================================
+CREATE TABLE Rol (
+    idRol INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    permisos VARCHAR(MAX) NOT NULL,  -- JSON con lista de permisos
+    activo BIT NOT NULL DEFAULT 1,
+    CONSTRAINT CK_Rol_Nombre CHECK (LEN(nombre) > 0)
+);
+GO
+
+-- ===================================================================
+-- 2. TABLA PERSONA (Base para usuarios, vendedores, clientes)
+-- ===================================================================
+CREATE TABLE Persona (
+    idPersona INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100) NOT NULL,
+    rolId INT NOT NULL,
+    fechaCreacion DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
+    CONSTRAINT FK_Persona_Rol FOREIGN KEY (rolId) REFERENCES Rol(idRol),
+    CONSTRAINT CK_Persona_Nombre CHECK (LEN(nombre) > 0 AND LEN(apellido) > 0)
+);
+GO
+
+-- ===================================================================
+-- 3. TABLA USUARIO (Login y autenticación)
+-- ===================================================================
+CREATE TABLE Usuario (
+    idUsuario INT IDENTITY(1,1) PRIMARY KEY,
+    idPersona INT NOT NULL UNIQUE,
+    correo VARCHAR(120) NOT NULL UNIQUE,
+    contrasena VARCHAR(255) NOT NULL,
+    activo BIT  NOT NULL DEFAULT 1,
+    CONSTRAINT FK_Usuario_Persona FOREIGN KEY (idPersona) REFERENCES Persona(idPersona) ON DELETE CASCADE,
+    CONSTRAINT CK_Usuario_Correo CHECK (correo LIKE '%@%.%')
+);
+GO
+
+-- ===================================================================
+-- 4. TABLA TELEFONO (Un usuario puede tener múltiples teléfonos)
+-- ===================================================================
+CREATE TABLE Telefono (
+    idTelefono INT IDENTITY(1,1) PRIMARY KEY,
+    idPersona INT NOT NULL,
+    numero VARCHAR(20) NOT NULL,
+    tipo VARCHAR(30) NOT NULL,  -- celular, casa, oficina
+    CONSTRAINT FK_Telefono_Persona FOREIGN KEY (idPersona) REFERENCES Persona(idPersona) ON DELETE CASCADE,
+    CONSTRAINT CK_Telefono_Tipo CHECK (tipo IN ('celular', 'casa', 'oficina', 'otro'))
+);
+GO
+
+-- ===================================================================
+-- 5. TABLA VENDEDOR (Agricultor/productor)
+-- ===================================================================
+CREATE TABLE Vendedor (
+    idVendedor INT IDENTITY(1,1) PRIMARY KEY,
+    idPersona INT NOT NULL UNIQUE,
+    descripcion VARCHAR(500),
+    ubicacion VARCHAR(200),
+    verificado BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Vendedor_Persona FOREIGN KEY (idPersona) REFERENCES Persona(idPersona) ON DELETE CASCADE
+);
+GO
+
+-- ===================================================================
+-- 6. TABLA CLIENTE (Comprador/usuario final)
+-- ===================================================================
+CREATE TABLE Cliente (
+    idCliente INT IDENTITY(1,1) PRIMARY KEY,
+    idPersona INT NOT NULL UNIQUE,
+    direccion VARCHAR(200),
+    ciudad VARCHAR(100),
+    activo BIT  NOT NULL DEFAULT 1,
+    CONSTRAINT FK_Cliente_Persona FOREIGN KEY (idPersona) REFERENCES Persona(idPersona) ON DELETE CASCADE
+);
+GO
+
+-- ===================================================================
+-- 7. TABLA CATEGORIA (Clasificación de productos)
+-- ===================================================================
+CREATE TABLE Categoria (
+    idCategoria INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion VARCHAR(500),
+    activo BIT NOT NULL DEFAULT 1,
+    CONSTRAINT CK_Categoria_Nombre CHECK (LEN(nombre) > 0)
+);
+GO
+
+-- ===================================================================
+-- 8. TABLA PRODUCTO (Productos publicados por vendedores)
+-- ===================================================================
+CREATE TABLE Producto (
+    idProducto INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(150) NOT NULL,
+    descripcion VARCHAR(1000),
+    precio DECIMAL(10,2) NOT NULL,
+    existencias INT NOT NULL DEFAULT 0,
+    vendedorId INT NOT NULL,
+    categoriaId INT NOT NULL,
+    activo VARCHAR(50) NOT NULL DEFAULT 'disponible',  -- disponible, agotado, descontinuado
+    fechaCreacion DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
+    CONSTRAINT FK_Producto_Vendedor FOREIGN KEY (vendedorId) REFERENCES Vendedor(idVendedor) ON DELETE CASCADE,
+    CONSTRAINT FK_Producto_Categoria FOREIGN KEY (categoriaId) REFERENCES Categoria(idCategoria),
+    CONSTRAINT CK_Producto_Precio CHECK (precio > 0),
+    CONSTRAINT CK_Producto_Existencias CHECK (existencias >= 0),
+    CONSTRAINT CK_Producto_Activo CHECK (activo IN ('disponible', 'agotado', 'descontinuado'))
+);
+GO
+
+-- ===================================================================
+-- 9. TABLA IMAGEN (Múltiples imágenes por producto)
+-- ===================================================================
+CREATE TABLE Imagen (
+    idImagen INT IDENTITY(1,1) PRIMARY KEY,
+    productId INT NOT NULL,
+    url VARCHAR(500) NOT NULL,
+    orden INT NOT NULL DEFAULT 1,
+    principal BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Imagen_Producto FOREIGN KEY (productId) REFERENCES Producto(idProducto) ON DELETE CASCADE,
+    CONSTRAINT CK_Imagen_Orden CHECK (orden > 0)
+);
+GO
+
+-- ===================================================================
+-- 10. TABLA MENSAJE (Chat entre usuarios)
+-- ===================================================================
+CREATE TABLE Mensaje (
+    idMensaje INT IDENTITY(1,1) PRIMARY KEY,
+    remitenteId INT NOT NULL,
+    destinatarioId INT NOT NULL,
+    contenido VARCHAR(2000) NOT NULL,
+    leido BIT NOT NULL DEFAULT 0,
+    fechaEnvio DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Mensaje_Remitente FOREIGN KEY (remitenteId) REFERENCES Usuario(idUsuario) ON DELETE CASCADE,
+    CONSTRAINT FK_Mensaje_Destinatario FOREIGN KEY (destinatarioId) REFERENCES Usuario(idUsuario) ON DELETE NO ACTION,
+    CONSTRAINT CK_Mensaje_Contenido CHECK (LEN(contenido) > 0),
+    CONSTRAINT CK_Mensaje_Usuarios CHECK (remitenteId <> destinatarioId)
+);
+GO
+
+-- ===================================================================
+-- 11. TABLA RESENIA (Ratings y comentarios de productos)
+-- ===================================================================
+CREATE TABLE Resenia (
+    idResenia INT IDENTITY(1,1) PRIMARY KEY,
+    productId INT NOT NULL,
+    usuarioId INT NOT NULL,
+    rating INT NOT NULL,
+    comentario VARCHAR(1000),
+    fechaCreacion DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Resenia_Producto FOREIGN KEY (productId) REFERENCES Producto(idProducto) ON DELETE CASCADE,
+    CONSTRAINT FK_Resenia_Usuario FOREIGN KEY (usuarioId) REFERENCES Usuario(idUsuario) ON DELETE NO ACTION,
+    CONSTRAINT CK_Resenia_Rating CHECK (rating BETWEEN 1 AND 5)
+);
+GO
+
+-- ===================================================================
+-- 12. TABLA ESTADO_REPORTE (Estados posibles para reportes)
+-- ===================================================================
+CREATE TABLE EstadoReporte (
+    idEstado INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(200),
+    CONSTRAINT CK_EstadoReporte_Nombre CHECK (LEN(nombre) > 0)
+);
+GO
+
+-- ===================================================================
+-- 13. TABLA REPORTE_VENDEDOR (Reportes de vendedores por conducta)
+-- ===================================================================
+CREATE TABLE ReporteVendedor (
+    idReporte INT IDENTITY(1,1) PRIMARY KEY,
+    vendedorId INT NOT NULL,
+    reportadoPorId INT NOT NULL,
+    motivo VARCHAR(100) NOT NULL,
+    descripcion VARCHAR(1000) NOT NULL,
+    estadoId INT NOT NULL DEFAULT 1,  -- 1 = pendiente
+    fechaReporte DATETIME NOT NULL DEFAULT GETDATE(),
+    fechaResolucion DATETIME,
+    CONSTRAINT FK_ReporteVendedor_Vendedor FOREIGN KEY (vendedorId) REFERENCES Vendedor(idVendedor) ON DELETE CASCADE,
+    CONSTRAINT FK_ReporteVendedor_Usuario FOREIGN KEY (reportadoPorId) REFERENCES Usuario(idUsuario) ON DELETE NO ACTION,
+    CONSTRAINT FK_ReporteVendedor_Estado FOREIGN KEY (estadoId) REFERENCES EstadoReporte(idEstado),
+    CONSTRAINT CK_ReporteVendedor_Motivo CHECK (LEN(motivo) > 0)
+);
+GO
+
+-- ===================================================================
+-- ÍNDICES PARA OPTIMIZACIÓN DE CONSULTAS
+-- ===================================================================
+
+-- Búsqueda por correo
+CREATE INDEX IX_Usuario_Correo ON Usuario(correo);
+GO
+
+-- Búsqueda de productos por vendedor
+CREATE INDEX IX_Producto_Vendedor ON Producto(vendedorId);
+GO
+
+-- Búsqueda de productos por categoría
+CREATE INDEX IX_Producto_Categoria ON Producto(categoriaId);
+GO
+
+-- Búsqueda de mensajes por usuario
+CREATE INDEX IX_Mensaje_Remitente ON Mensaje(remitenteId);
+CREATE INDEX IX_Mensaje_Destinatario ON Mensaje(destinatarioId);
+GO
+
+-- Búsqueda de reseñas por producto
+CREATE INDEX IX_Resenia_Producto ON Resenia(productId);
+GO
+
+-- Búsqueda de reportes por vendedor
+CREATE INDEX IX_ReporteVendedor_Vendedor ON ReporteVendedor(vendedorId);
+GO
+
+-- ===================================================================
+-- INSERCIÓN DE DATOS INICIALES
+-- ===================================================================
+
+-- Insertar Roles
+INSERT INTO Rol (nombre, permisos, activo) VALUES
+('admin', '["gestionar_usuarios","gestionar_productos","gestionar_reportes","ver_estadisticas"]', 1),
+('agricultor', '["publicar_productos","ver_ventas","responder_mensajes","recibir_reportes"]', 1),
+('cliente', '["ver_productos","buscar","enviar_mensajes","escribir_resenas"]', 1);
+GO
+
+-- Insertar Personas
+INSERT INTO Persona (nombre, apellido, rolId) VALUES
+('Milton', 'David', 2),      -- idPersona 1, Agricultor
+('Hector', 'Herrera', 3),      -- idPersona 2, Cliente
+('Angel', 'Marti', 2), -- idPersona 3, Agricultor
+('Josue', 'Cano', 3),     -- idPersona 4, Cliente
+('xJoseph777x', 'Admin', 1);       -- idPersona 5, Admin
+GO
+
+-- Insertar Usuarios
+INSERT INTO Usuario (idPersona, correo, contrasena, activo) VALUES
+(1, 'usuario1@example.com', 'hashed_password_123', 1),
+(2, 'usuario2@example.com', 'hashed_password_456', 1),
+(3, 'usuario3@example.com', 'hashed_password_789', 1),
+(4, 'usuario4@example.com', 'hashed_password_101', 1),
+(5, 'admin@example.com', 'hashed_password_admin', 1);
+GO
+
+-- Insertar Teléfonos
+INSERT INTO Telefono (idPersona, numero, tipo) VALUES
+(1, '3001234567', 'celular'),
+(1, '6015678901', 'casa'),
+(2, '3159876543', 'celular'),
+(3, '3105551234', 'celular'),
+(4, '6021112222', 'casa');
+GO
+
+-- Insertar Vendedores
+INSERT INTO Vendedor (idPersona, descripcion, ubicacion, verificado) VALUES
+(1, 'Productor de tomates y vegetales frescos', 'Teziutlán, Puebla', 1),
+(3, 'Cultivo de maíz y granos diversos', 'Cuetzalan, Puebla', 0);
+GO
+
+-- Insertar Clientes
+INSERT INTO Cliente (idPersona, direccion, ciudad, activo) VALUES
+(2, 'Calle Principal 123', 'CholulaGOD', 1),
+(4, 'Avenida Central 456', 'YecuatlaYork', 1);
+GO
+
+-- Insertar Categorías
+INSERT INTO Categoria (nombre, descripcion, activo) VALUES
+('Frutas', 'Frutas frescas y de temporada', 1),
+('Vegetales', 'Verduras y hortalizas', 1),
+('Granos', 'Cereales y granos diversos', 1),
+('Lácteos', 'Productos lácteos frescos', 1);
+GO
+
+-- Insertar Productos
+INSERT INTO Producto (nombre, descripcion, precio, existencias, vendedorId, categoriaId, activo) VALUES
+('Tomates frescos', 'Tomates rojos de excelente calidad', 25.50, 100, 1, 2, 'disponible'),
+('Manzanas rojas', 'Manzanas criadas naturalmente', 30.00, 50, 1, 1, 'disponible'),
+('Maíz amarillo', 'Maíz de temporada, libre de pesticidas', 15.00, 200, 2, 3, 'disponible'),
+('Papas blancas', 'Papas frescas de cultivo local', 12.00, 150, 1, 2, 'disponible');
+GO
+
+-- Insertar Imágenes
+INSERT INTO Imagen (productId, url, orden, principal) VALUES
+(1, 'https://cdn.example.com/tomates_1.jpg', 1, 1),
+(1, 'https://cdn.example.com/tomates_2.jpg', 2, 0),
+(2, 'https://cdn.example.com/manzanas_1.jpg', 1, 1),
+(3, 'https://cdn.example.com/maiz_1.jpg', 1, 1),
+(4, 'https://cdn.example.com/papas_1.jpg', 1, 1);
+GO
+
+-- Insertar Estados de Reporte
+INSERT INTO EstadoReporte (nombre, descripcion) VALUES
+('pendiente', 'Reporte recibido, en espera de revisión'),
+('en_revision', 'Reporte siendo investigado'),
+('resuelto', 'Reporte resuelto'),
+('rechazado', 'Reporte rechazado por falta de evidencia');
+GO
+
+-- Insertar Reseñas
+INSERT INTO Resenia (productId, usuarioId, rating, comentario) VALUES
+(1, 2, 5, 'Excelente calidad, muy frescos los tomates'),
+(1, 4, 4, 'Buenos tomates, llegaron rápido'),
+(2, 2, 5, 'Manzanas deliciosas, recomiendo'),
+(3, 4, 3, 'Maíz bien pero podría ser más fresco');
+GO
+
+-- Insertar Mensajes (Chat entre usuarios)
+INSERT INTO Mensaje (remitenteId, destinatarioId, contenido, leido) VALUES
+(2, 1, '¿Todavía tienes tomates disponibles?', 1),
+(1, 2, 'Sí, tengo 100 kg disponibles. ¿Cuántos necesitas?', 0),
+(2, 1, 'Me gustaría 10 kg. ¿Cuál es el precio total?', 0),
+(4, 3, 'Hola, ¿de dónde es tu maíz?', 1);
+GO
+
+-- Insertar Reportes
+INSERT INTO ReporteVendedor (vendedorId, reportadoPorId, motivo, descripcion, estadoId) VALUES
+(1, 4, 'Producto dañado', 'Recibí tomates en mal estado, no son como se muestran en las fotos', 1),
+(2, 2, 'Envío retrasado', 'El maíz nunca llegó después de 2 semanas', 2);
+GO
+
+-- ===================================================================
+-- VERIFICACIÓN: Mostrar datos insertados
+-- ===================================================================
+PRINT '====================================';
+PRINT '✓ BASE DE DATOS CREADA EXITOSAMENTE';
+PRINT '====================================';
+PRINT '✓ 13 Tablas creadas';
+PRINT '✓ 5 Roles creados';
+PRINT '✓ 5 Personas creadas';
+PRINT '✓ 5 Usuarios con login';
+PRINT '✓ 5 Teléfonos registrados';
+PRINT '✓ 2 Vendedores (Agricultores)';
+PRINT '✓ 2 Clientes';
+PRINT '✓ 4 Categorías';
+PRINT '✓ 4 Productos con imágenes';
+PRINT '✓ 4 Reseñas de productos';
+PRINT '✓ 4 Mensajes en el chat';
+PRINT '✓ 2 Reportes de vendedores';
+PRINT '====================================';
+GO
+
+-- Verificar integridad de datos
+PRINT '';
+PRINT 'VERIFICACIÓN DE DATOS:';
+PRINT '';
+
+SELECT 'Personas por Rol' AS [Verificación];
+SELECT r.nombre AS Rol, COUNT(p.idPersona) AS Total
+FROM Rol r
+LEFT JOIN Persona p ON r.idRol = p.rolId
+GROUP BY r.nombre;
+GO
+
+SELECT 'Productos por Categoría' AS [Verificación];
+SELECT c.nombre AS Categoría, COUNT(p.idProducto) AS Total
+FROM Categoria c
+LEFT JOIN Producto p ON c.idCategoria = p.categoriaId
+GROUP BY c.nombre;
+GO
+
+SELECT 'Promedio de Rating por Producto' AS [Verificación];
+SELECT p.nombre, AVG(CAST(r.rating AS FLOAT)) AS PromedioRating, COUNT(r.idResenia) AS TotalResenas
+FROM Producto p
+LEFT JOIN Resenia r ON p.idProducto = r.productId
+GROUP BY p.nombre;
+GO
+
+
+==========================================================================================
+MEJORAS MEJORAS MEJORAS  MEJORAS MEJORAS MEJORAS MEJORAS MEJORAS 
+==========================================================================================
+CREATE TABLE EstadoProducto (
+    idEstado INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE
+);
+GO
+
+INSERT INTO EstadoProducto (nombre)
+VALUES ('disponible'), ('agotado'), ('descontinuado'), ('oferta');
+GO
+
+ALTER TABLE Producto
+ADD estadoId INT;
+GO
+
+UPDATE Producto
+SET estadoId = 
+    CASE activo
+        WHEN 'disponible' THEN 1
+        WHEN 'agotado' THEN 2
+        WHEN 'descontinuado' THEN 3
+        WHEN 'oferta' THEN 
+    END;
+GO
+
+ALTER TABLE Producto
+ALTER COLUMN estadoId INT NOT NULL;
+GO
+
+ALTER TABLE Producto
+ADD CONSTRAINT FK_Producto_Estado
+FOREIGN KEY (estadoId) REFERENCES EstadoProducto(idEstado);
+GO
+
+-- =========================================================
+-- 2. RESEÑA ÚNICA (usuario no repite reseña por producto)
+-- =========================================================
+ALTER TABLE Resenia
+ADD CONSTRAINT UQ_Resenia_Producto_Usuario
+UNIQUE (productId, usuarioId);
+GO
+
+-- =========================================================
+-- 3. CONVERSACIONES EN CHAT
+-- =========================================================
+CREATE TABLE Conversacion (
+    idConversacion INT IDENTITY(1,1) PRIMARY KEY,
+    usuario1Id INT NOT NULL,
+    usuario2Id INT NOT NULL,
+    fechaCreacion DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Conversacion_Usuario1 FOREIGN KEY (usuario1Id) REFERENCES Usuario(idUsuario),
+    CONSTRAINT FK_Conversacion_Usuario2 FOREIGN KEY (usuario2Id) REFERENCES Usuario(idUsuario),
+    CONSTRAINT CK_Conversacion_Usuarios CHECK (usuario1Id <> usuario2Id)
+);
+GO
+
+ALTER TABLE Mensaje
+ADD idConversacion INT;
+GO
+
+ALTER TABLE Mensaje
+ADD CONSTRAINT FK_Mensaje_Conversacion
+FOREIGN KEY (idConversacion) REFERENCES Conversacion(idConversacion);
+GO
+
+-- =========================================================
+-- 4. IMAGEN PRINCIPAL ÚNICA POR PRODUCTO
+-- =========================================================
+CREATE UNIQUE INDEX UX_Imagen_Principal
+ON Imagen(productId)
+WHERE principal = 1;
+GO
+
+-- =========================================================
+-- 5. MEJORAR UBICACIÓN DE VENDEDOR
+-- =========================================================
+ALTER TABLE Vendedor
+ADD ciudad VARCHAR(100),
+    estado VARCHAR(100),
+    pais VARCHAR(100),
+    latitud DECIMAL(9,6),
+    longitud DECIMAL(9,6);
+GO

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesion - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="../estilos/estilos.css">
+</head>
+<body>
+
+<div class="paginaLogin">
+    <div class="cajaLogin">
+        <div class="tituloLogin">
+            <h1>AgroMisantla</h1>
+            <p>Panel de Administrador</p>
+        </div>
+
+        <div id="alertaError" class="alertaLogin"></div>
+
+        <form id="formularioLogin" onsubmit="manejarLogin(); return false;">
+            <div class="grupoFormulario">
+                <label for="usuario">Usuario</label>
+                <input
+                    type="text"
+                    id="usuario"
+                    name="usuario"
+                    placeholder="Ingrese su usuario"
+                    autocomplete="username"
+                >
+                <div id="errorUsuario" class="mensajeError"></div>
+            </div>
+
+            <div class="grupoFormulario">
+                <label for="contrasena">Contraseña</label>
+                <input
+                    type="password"
+                    id="contrasena"
+                    name="contrasena"
+                    placeholder="Ingrese su contraseña"
+                    autocomplete="current-password"
+                >
+                <div id="errorContrasena" class="mensajeError"></div>
+            </div>
+
+            <button type="button" class="btnIniciarSesion btnLogin" onclick="manejarLogin()">Iniciar Sesion</button>
+        </form>
+    </div>
+</div>
+
+<script src="../scripts/login.js"></script>
+
+</body>
+</html>
