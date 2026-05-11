@@ -7,8 +7,11 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// CONEXION A SQL SERVER
-// No modificar - configurar en appsettings.json local
+// =======================================
+// ========================
+// CONEXI�N A SQL SERVER
+// No modificar � configurar en appsettings.json local
+// ================================================================
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
@@ -42,6 +45,7 @@ builder.Services.AddAuthorization();
 // ================================================================
 
 builder.Services.AddScoped<AuthService>();
+
 
 
 // ================================================================

@@ -9,11 +9,21 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     // ================================================================
+    // TABLAS COMPARTIDAS — BASE DEL SISTEMA
+    // No modificar sin avisar al equipo
     // Tablas existentes (Auth / App movil) — Joseph
     // ================================================================
     public DbSet<Persona> Personas { get; set; }
     public DbSet<Rol> Roles { get; set; }
     public DbSet<Usuario> Usuarios { get; set; }
+    public DbSet<Telefono> Telefonos { get; set; }
+    public DbSet<TipoTelefono> TiposTelefono { get; set; }
+    public DbSet<Direccion> Direcciones { get; set; }
+
+    // ================================================================
+    // TABLAS MOBILE — Joseph
+    // Registro y login de clientes desde la app
+    // ================================================================
     public DbSet<Cliente> Clientes { get; set; }
     public DbSet<Vendedor> Vendedores { get; set; }
 

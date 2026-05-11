@@ -30,6 +30,6 @@ interface ApiService {
      * Obtiene el catálogo de productos agrícolas
      * URL completa: http://10.0.2.2:5284/api/productos
      */
-    @GET("productos")
-    suspend fun getProductos(): List<Producto>
+    @GET("api/Producto")
+    suspend fun getProductos(): List<ProductoResponse>
 }

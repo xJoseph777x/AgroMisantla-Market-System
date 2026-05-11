@@ -11,8 +11,8 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.ToTable("Usuario");
         builder.HasKey(u => u.IdUsuario);
         builder.Property(u => u.Correo).IsRequired().HasMaxLength(120);
-        builder.HasIndex(u => u.Correo).IsUnique();
         builder.Property(u => u.Contrasena).IsRequired().HasMaxLength(255);
         builder.Property(u => u.Activo).HasDefaultValue(true);
+        builder.HasIndex(u => u.Correo).IsUnique();
     }
 }

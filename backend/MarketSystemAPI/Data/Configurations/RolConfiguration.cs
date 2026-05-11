@@ -13,5 +13,6 @@ public class RolConfiguration : IEntityTypeConfiguration<Rol>
         builder.Property(r => r.Nombre).IsRequired().HasMaxLength(50);
         builder.Property(r => r.Permisos).IsRequired();
         builder.Property(r => r.Activo).HasDefaultValue(true);
+        builder.HasIndex(r => r.Nombre).IsUnique();
     }
 }
