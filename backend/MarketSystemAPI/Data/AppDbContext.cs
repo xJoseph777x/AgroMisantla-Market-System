@@ -16,10 +16,6 @@ public class AppDbContext : DbContext
     public DbSet<Persona> Personas { get; set; }
     public DbSet<Rol> Roles { get; set; }
     public DbSet<Usuario> Usuarios { get; set; }
-    public DbSet<Telefono> Telefonos { get; set; }
-    public DbSet<TipoTelefono> TiposTelefono { get; set; }
-    public DbSet<Direccion> Direcciones { get; set; }
-
     // ================================================================
     // TABLAS MOBILE — Joseph
     // Registro y login de clientes desde la app
