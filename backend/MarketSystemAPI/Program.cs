@@ -52,6 +52,7 @@ builder.Services.AddScoped<AuthService>();
 // ================================================================
 // empieza web
 // ================================================================
+builder.Services.AddScoped<MarketSystemAPI.Services.Web.AuthServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.DashboardServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.AgricultoresServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.PublicacionesServiceWeb>();

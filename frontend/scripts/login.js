@@ -33,7 +33,7 @@ function manejarLogin() {
         btnLogin.disabled = true;
     }
 
-    fetch(API_BASE + '/auth/login', {
+    fetch(API_BASE + '/AuthWeb/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ correo: correo, contrasena: contrasena })

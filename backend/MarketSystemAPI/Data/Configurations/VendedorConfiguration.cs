@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MarketSystemAPI.Models;
 
@@ -11,7 +11,7 @@ public class VendedorConfiguration : IEntityTypeConfiguration<Vendedor>
         builder.ToTable("Vendedor");
         builder.HasKey(v => v.IdVendedor);
         builder.Property(v => v.Descripcion).HasMaxLength(500);
-        builder.Property(v => v.Ubicacion).HasMaxLength(200);
+        builder.Ignore(v => v.Ubicacion); // columna no existe en la BD actual
         builder.Property(v => v.Verificado).HasDefaultValue(false);
     }
 }

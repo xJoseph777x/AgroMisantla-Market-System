@@ -2,7 +2,6 @@ using MarketSystemAPI.Models;
 
 namespace MarketSystemAPI.Models.Web;
 
-// Reporte de un cliente contra un agricultor/vendedor
 public class ReporteVendedorWeb
 {
     public int IdReporte { get; set; }
@@ -14,7 +13,6 @@ public class ReporteVendedorWeb
     public DateTime FechaReporte { get; set; }
     public DateTime? FechaResolucion { get; set; }
 
-    // Navegacion
     public Vendedor? VendedorReportado { get; set; }
     public Usuario? UsuarioReportante { get; set; }
     public EstadoReporteWeb? EstadoReporte { get; set; }

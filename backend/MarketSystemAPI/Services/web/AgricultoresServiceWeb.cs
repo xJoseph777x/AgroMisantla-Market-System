@@ -15,7 +15,6 @@ public class AgricultoresServiceWeb
         _db = db;
     }
 
-    // Listado con filtros opcionales por nombre y estado
     public async Task<List<AgricultorListadoWeb>> ListarAsync(string? buscar, string? estado)
     {
         var query = _db.Vendedores
@@ -23,7 +22,6 @@ public class AgricultoresServiceWeb
                 .ThenInclude(p => p!.Usuario)
             .AsQueryable();
 
-        // Filtro por estado activo/inactivo
         if (estado == "activo")
             query = query.Where(v => v.Persona!.Usuario!.Activo == true);
         else if (estado == "inactivo")
@@ -33,7 +31,6 @@ public class AgricultoresServiceWeb
             .OrderByDescending(v => v.Persona!.FechaCreacion)
             .ToListAsync();
 
-        // Filtro por nombre o correo (en memoria para simplificar)
         if (!string.IsNullOrWhiteSpace(buscar))
         {
             buscar = buscar.ToLower();
@@ -61,7 +58,6 @@ public class AgricultoresServiceWeb
         return resultado;
     }
 
-    // Detalle de un agricultor por su idVendedor
     public async Task<AgricultorDetalleWeb?> ObtenerPorIdAsync(int idVendedor)
     {
         var v = await _db.Vendedores
@@ -96,21 +92,17 @@ public class AgricultoresServiceWeb
         };
     }
 
-    // Crear agricultor: Persona + Usuario + Vendedor + Telefono + Direccion
     public async Task<(bool exito, string mensaje)> CrearAsync(AgricultorCrearWeb request)
     {
-        // Verificar correo unico
         bool correoExiste = await _db.Usuarios.AnyAsync(u => u.Correo == request.Correo);
         if (correoExiste)
             return (false, "El correo ya esta registrado");
 
-        // Obtener tipo de telefono
         var tipoTel = await _db.TiposTelefono
             .FirstOrDefaultAsync(t => t.Nombre == request.TipoTelefono);
         if (tipoTel == null)
             return (false, "Tipo de telefono no valido");
 
-        // 1. Persona (rolId = 2 para Vendedor/Agricultor)
         var persona = new Persona
         {
             Nombre = request.Nombre,
@@ -121,7 +113,6 @@ public class AgricultoresServiceWeb
         _db.Personas.Add(persona);
         await _db.SaveChangesAsync();
 
-        // 2. Usuario
         var usuario = new Usuario
         {
             IdPersona = persona.IdPersona,
@@ -132,7 +123,6 @@ public class AgricultoresServiceWeb
         _db.Usuarios.Add(usuario);
         await _db.SaveChangesAsync();
 
-        // 3. Vendedor
         var vendedor = new Vendedor
         {
             IdPersona = persona.IdPersona,
@@ -141,7 +131,6 @@ public class AgricultoresServiceWeb
         };
         _db.Vendedores.Add(vendedor);
 
-        // 4. Telefono
         var telefono = new TelefonoWeb
         {
             IdPersona = persona.IdPersona,
@@ -150,7 +139,6 @@ public class AgricultoresServiceWeb
         };
         _db.Telefonos.Add(telefono);
 
-        // 5. Direccion principal
         var direccion = new DireccionWeb
         {
             IdPersona = persona.IdPersona,
@@ -161,11 +149,9 @@ public class AgricultoresServiceWeb
         _db.Direcciones.Add(direccion);
 
         await _db.SaveChangesAsync();
-
         return (true, "Agricultor creado correctamente");
     }
 
-    // Editar datos de un agricultor existente
     public async Task<(bool exito, string mensaje)> EditarAsync(int idVendedor, AgricultorCrearWeb request)
     {
         var vendedor = await _db.Vendedores
@@ -176,26 +162,20 @@ public class AgricultoresServiceWeb
         if (vendedor == null)
             return (false, "Agricultor no encontrado");
 
-        // Verificar correo unico si cambio
         bool correoRepetido = await _db.Usuarios
             .AnyAsync(u => u.Correo == request.Correo && u.IdPersona != vendedor.IdPersona);
         if (correoRepetido)
             return (false, "El correo ya esta en uso por otro usuario");
 
-        // Actualizar Persona
         vendedor.Persona!.Nombre = request.Nombre;
         vendedor.Persona.Apellido = request.Apellido;
-
-        // Actualizar Usuario
         vendedor.Persona.Usuario!.Correo = request.Correo;
         if (!string.IsNullOrWhiteSpace(request.Contrasena))
             vendedor.Persona.Usuario.Contrasena = request.Contrasena;
 
-        // Actualizar Vendedor
         vendedor.Descripcion = request.Descripcion;
         vendedor.Verificado = request.Verificado;
 
-        // Actualizar Telefono
         var telefono = await _db.Telefonos
             .FirstOrDefaultAsync(t => t.IdPersona == vendedor.IdPersona);
         var tipoTel = await _db.TiposTelefono
@@ -207,7 +187,6 @@ public class AgricultoresServiceWeb
             telefono.TipoId = tipoTel.IdTipoTelefono;
         }
 
-        // Actualizar Direccion principal
         var direccion = await _db.Direcciones
             .FirstOrDefaultAsync(d => d.IdPersona == vendedor.IdPersona && d.Principal);
         if (direccion != null)
@@ -220,7 +199,6 @@ public class AgricultoresServiceWeb
         return (true, "Agricultor actualizado correctamente");
     }
 
-    // Activar o desactivar el usuario del agricultor
     public async Task<(bool exito, string mensaje)> CambiarEstadoAsync(int idVendedor)
     {
         var vendedor = await _db.Vendedores
@@ -238,7 +216,6 @@ public class AgricultoresServiceWeb
         return (true, $"Agricultor {estado} correctamente");
     }
 
-    // Eliminar agricultor — cascade elimina Usuario, Vendedor, Telefono, Direccion
     public async Task<(bool exito, string mensaje)> EliminarAsync(int idVendedor)
     {
         var vendedor = await _db.Vendedores
@@ -247,14 +224,12 @@ public class AgricultoresServiceWeb
 
         if (vendedor == null) return (false, "Agricultor no encontrado");
 
-        // Eliminar Persona activa el cascade en BD
         _db.Personas.Remove(vendedor.Persona!);
         await _db.SaveChangesAsync();
 
         return (true, "Agricultor eliminado correctamente");
     }
 
-    // Mapear entidad Vendedor a DTO de listado
     private AgricultorListadoWeb MapearListado(Vendedor v, TelefonoWeb? tel, DireccionWeb? dir)
     {
         return new AgricultorListadoWeb

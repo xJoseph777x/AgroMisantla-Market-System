@@ -13,7 +13,6 @@ public class ReportesServiceWeb
         _db = db;
     }
 
-    // Listado con filtros por texto y estado
     public async Task<List<ReporteListadoWeb>> ListarAsync(string? buscar, string? estado)
     {
         var query = _db.ReportesVendedor
@@ -31,7 +30,6 @@ public class ReportesServiceWeb
             .OrderByDescending(r => r.FechaReporte)
             .ToListAsync();
 
-        // Filtro por texto en memoria
         if (!string.IsNullOrWhiteSpace(buscar))
         {
             buscar = buscar.ToLower();
@@ -54,7 +52,6 @@ public class ReportesServiceWeb
         }).ToList();
     }
 
-    // Detalle de un reporte por id
     public async Task<ReporteDetalleWeb?> ObtenerPorIdAsync(int idReporte)
     {
         var r = await _db.ReportesVendedor
@@ -82,7 +79,6 @@ public class ReportesServiceWeb
         };
     }
 
-    // Cambiar estado: pendiente | en_revision | resuelto | rechazado
     public async Task<(bool exito, string mensaje)> CambiarEstadoAsync(int idReporte, string nuevoEstado)
     {
         var estadosValidos = new[] { "pendiente", "en_revision", "resuelto", "rechazado" };
@@ -99,7 +95,6 @@ public class ReportesServiceWeb
 
         reporte.IdEstado = estadoEntidad.IdEstadoReporte;
 
-        // Registrar fecha de resolucion si se cierra el reporte
         if (nuevoEstado == "resuelto" || nuevoEstado == "rechazado")
             reporte.FechaResolucion = DateTime.Now;
 

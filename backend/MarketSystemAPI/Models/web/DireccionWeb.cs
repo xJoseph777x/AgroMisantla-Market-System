@@ -2,7 +2,6 @@ using MarketSystemAPI.Models;
 
 namespace MarketSystemAPI.Models.Web;
 
-// Direccion vinculada a una Persona (reemplaza campos en Vendedor/Cliente)
 public class DireccionWeb
 {
     public int IdDireccion { get; set; }
@@ -14,6 +13,5 @@ public class DireccionWeb
     public string? Referencia { get; set; }
     public bool Principal { get; set; }
 
-    // Navegacion
     public Persona? Persona { get; set; }
 }

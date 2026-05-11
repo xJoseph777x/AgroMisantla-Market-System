@@ -13,7 +13,6 @@ public class PublicacionesServiceWeb
         _db = db;
     }
 
-    // Listado con filtros por nombre, estado y categoria
     public async Task<List<PublicacionListadoWeb>> ListarAsync(string? buscar, string? estado, string? categoria)
     {
         var query = _db.Productos
@@ -54,7 +53,6 @@ public class PublicacionesServiceWeb
         }).ToList();
     }
 
-    // Detalle de una publicacion por id
     public async Task<PublicacionDetalleWeb?> ObtenerPorIdAsync(int idProducto)
     {
         var p = await _db.Productos
@@ -81,7 +79,6 @@ public class PublicacionesServiceWeb
         };
     }
 
-    // Cambiar estado: disponible | agotado | descontinuado
     public async Task<(bool exito, string mensaje)> CambiarEstadoAsync(int idProducto, string nuevoEstado)
     {
         var estadosValidos = new[] { "disponible", "agotado", "descontinuado" };
