@@ -7,7 +7,8 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ================================================================
+// =======================================
+// ========================
 // CONEXIÓN A SQL SERVER
 // No modificar — configurar en appsettings.json local
 // ================================================================
@@ -46,6 +47,7 @@ builder.Services.AddAuthorization();
 // ================================================================
 
 builder.Services.AddScoped<AuthService>();
+
 
 
 // ================================================================

@@ -11,6 +11,6 @@ public class Persona
     // Navegación
     public Rol? Rol { get; set; }
     public Usuario? Usuario { get; set; }
-    public Vendedor? Vendedor { get; set; }
     public Cliente? Cliente { get; set; }
+    public Vendedor? Vendedor { get; set; }
 }

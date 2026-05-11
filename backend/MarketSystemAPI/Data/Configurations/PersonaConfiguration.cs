@@ -22,16 +22,19 @@ public class PersonaConfiguration : IEntityTypeConfiguration<Persona>
         // Persona → Usuario (1:1)
         builder.HasOne(p => p.Usuario)
                .WithOne(u => u.Persona)
-               .HasForeignKey<Usuario>(u => u.IdPersona);
+               .HasForeignKey<Usuario>(u => u.IdPersona)
+               .OnDelete(DeleteBehavior.Cascade);
 
         // Persona → Cliente (1:1)
         builder.HasOne(p => p.Cliente)
                .WithOne(c => c.Persona)
-               .HasForeignKey<Cliente>(c => c.IdPersona);
+               .HasForeignKey<Cliente>(c => c.IdPersona)
+               .OnDelete(DeleteBehavior.Cascade);
 
         // Persona → Vendedor (1:1)
         builder.HasOne(p => p.Vendedor)
                .WithOne(v => v.Persona)
-               .HasForeignKey<Vendedor>(v => v.IdPersona);
+               .HasForeignKey<Vendedor>(v => v.IdPersona)
+               .OnDelete(DeleteBehavior.Cascade);
     }
 }

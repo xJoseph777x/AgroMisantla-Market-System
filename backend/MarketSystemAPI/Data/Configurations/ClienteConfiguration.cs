@@ -10,8 +10,6 @@ public class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
     {
         builder.ToTable("Cliente");
         builder.HasKey(c => c.IdCliente);
-        builder.Property(c => c.Direccion).HasMaxLength(200);
-        builder.Property(c => c.Ciudad).HasMaxLength(100);
         builder.Property(c => c.Activo).HasDefaultValue(true);
     }
 }
