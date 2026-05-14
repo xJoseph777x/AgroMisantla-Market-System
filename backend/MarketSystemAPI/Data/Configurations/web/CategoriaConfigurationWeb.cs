@@ -8,7 +8,7 @@ public class CategoriaConfigurationWeb : IEntityTypeConfiguration<CategoriaWeb>
 {
     public void Configure(EntityTypeBuilder<CategoriaWeb> builder)
     {
-        builder.ToTable("Categoria");
+        builder.ToTable("Categoria", "web");
         builder.HasKey(c => c.IdCategoria);
         builder.Property(c => c.Nombre).IsRequired().HasMaxLength(100);
         builder.HasIndex(c => c.Nombre).IsUnique();

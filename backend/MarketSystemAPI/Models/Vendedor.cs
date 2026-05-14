@@ -9,4 +9,5 @@ public class Vendedor
 
     // Navegación
     public Persona? Persona { get; set; }
+    public ICollection<ProductoMovil> Productos { get; set; } = new List<ProductoMovil>();
 }
