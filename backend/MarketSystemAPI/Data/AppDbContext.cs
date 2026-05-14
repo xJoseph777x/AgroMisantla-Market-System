@@ -1,6 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MarketSystemAPI.Data.Configurations.Mobile;
+using MarketSystemAPI.Data.Configurations.Mobiles;
 using MarketSystemAPI.Models;
 using MarketSystemAPI.Models.Web;
+using Microsoft.EntityFrameworkCore;
 
 namespace MarketSystemAPI.Data;
 
@@ -16,12 +18,17 @@ public class AppDbContext : DbContext
     public DbSet<Persona> Personas { get; set; }
     public DbSet<Rol> Roles { get; set; }
     public DbSet<Usuario> Usuarios { get; set; }
+
     // ================================================================
     // TABLAS MOBILE — Joseph
     // Registro y login de clientes desde la app
     // ================================================================
     public DbSet<Cliente> Clientes { get; set; }
     public DbSet<Vendedor> Vendedores { get; set; }
+    public DbSet<ProductoMovil> ProductosMovil { get; set; }
+    public DbSet<CategoriaMovil> CategoriasMovil { get; set; }
+    public DbSet<ImagenMovil> ImagenesMovil { get; set; }
+    public DbSet<MensajeMovil> MensajesMovil { get; set; }
 
     // ================================================================
     // empieza web
@@ -38,6 +45,23 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // ================================================================
+        // CONFIGURATIONS COMPARTIDAS
+        // ================================================================
+        modelBuilder.ApplyConfiguration(new RolConfiguration());
+        modelBuilder.ApplyConfiguration(new PersonaConfiguration());
+        modelBuilder.ApplyConfiguration(new UsuarioConfiguration());
+        modelBuilder.ApplyConfiguration(new ClienteConfiguration());
+        modelBuilder.ApplyConfiguration(new VendedorConfiguration());
+
+        // ================================================================
+        // CONFIGURATIONS MOBILE — Joseph
+        // ================================================================
+        modelBuilder.ApplyConfiguration(new ProductoMovilConfiguration());
+        modelBuilder.ApplyConfiguration(new CategoriaMovilConfiguration());
+        modelBuilder.ApplyConfiguration(new ImagenMovilConfiguration());
+        modelBuilder.ApplyConfiguration(new MensajeMovilConfiguration());
+
+        // ================================================================
         // empieza web
         // ================================================================
         modelBuilder.ApplyConfigurationsFromAssembly(
@@ -45,12 +69,6 @@ public class AppDbContext : DbContext
             t => t.Namespace == "MarketSystemAPI.Data.Configurations.Web"
         );
         // termina web
-
-        // Aplica configuraciones moviles
-        modelBuilder.ApplyConfigurationsFromAssembly(
-            typeof(AppDbContext).Assembly,
-            t => t.Namespace == "MarketSystemAPI.Data.Configurations"
-        );
 
         base.OnModelCreating(modelBuilder);
     }

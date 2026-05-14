@@ -45,7 +45,8 @@ builder.Services.AddAuthorization();
 // ================================================================
 
 builder.Services.AddScoped<AuthService>();
-
+builder.Services.AddScoped<ProductoService>();
+builder.Services.AddScoped<MensajeService>();
 
 
 // ================================================================

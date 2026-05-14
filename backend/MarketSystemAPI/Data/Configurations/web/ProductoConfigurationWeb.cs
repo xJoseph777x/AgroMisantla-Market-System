@@ -8,7 +8,7 @@ public class ProductoConfigurationWeb : IEntityTypeConfiguration<ProductoWeb>
 {
     public void Configure(EntityTypeBuilder<ProductoWeb> builder)
     {
-        builder.ToTable("Producto");
+        builder.ToTable("Producto", "web");
         builder.HasKey(p => p.IdProducto);
         builder.Property(p => p.Nombre).IsRequired().HasMaxLength(150);
         builder.Property(p => p.Descripcion).HasMaxLength(500);
