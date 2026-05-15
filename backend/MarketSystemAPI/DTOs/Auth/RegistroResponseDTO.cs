@@ -6,3 +6,4 @@ public class RegistroResponseDTO
     public string Correo { get; set; } = string.Empty;
     public int IdRol { get; set; }
 }
+//Probando cosas nuevas
