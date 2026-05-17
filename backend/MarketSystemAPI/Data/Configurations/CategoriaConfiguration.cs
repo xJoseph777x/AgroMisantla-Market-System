@@ -1,14 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MarketSystemAPI.Models.Web;
+using MarketSystemAPI.Models;
 
-namespace MarketSystemAPI.Data.Configurations.Web;
+namespace MarketSystemAPI.Data.Configurations;
 
-public class CategoriaConfigurationWeb : IEntityTypeConfiguration<CategoriaWeb>
+public class CategoriaConfiguration : IEntityTypeConfiguration<Categoria>
 {
-    public void Configure(EntityTypeBuilder<CategoriaWeb> builder)
+    public void Configure(EntityTypeBuilder<Categoria> builder)
     {
-        builder.ToTable("Categoria", "web");
+        builder.ToTable("Categoria");
         builder.HasKey(c => c.IdCategoria);
         builder.Property(c => c.Nombre).IsRequired().HasMaxLength(100);
         builder.HasIndex(c => c.Nombre).IsUnique();

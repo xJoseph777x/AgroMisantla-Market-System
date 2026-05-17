@@ -45,7 +45,7 @@ public class DashboardServiceWeb
         foreach (var v in vendedores)
         {
             var telefono = await _db.Telefonos
-                .Include(t => t.TipoTelefono)
+                .Include(t => t.Tipo)
                 .FirstOrDefaultAsync(t => t.IdPersona == v.IdPersona);
 
             var direccion = await _db.Direcciones
@@ -58,7 +58,7 @@ public class DashboardServiceWeb
                 NombreCompleto = $"{v.Persona!.Nombre} {v.Persona.Apellido}",
                 Correo = v.Persona.Usuario?.Correo ?? "",
                 Telefono = telefono?.Numero ?? "",
-                TipoTelefono = telefono?.TipoTelefono?.Nombre ?? "",
+                TipoTelefono = telefono?.Tipo?.Nombre ?? "",
                 Municipio = direccion?.Municipio ?? "",
                 Ciudad = direccion?.Ciudad ?? "",
                 Verificado = v.Verificado,

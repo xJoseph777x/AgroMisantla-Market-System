@@ -34,7 +34,7 @@ public class MensajeService
             return (false, "El usuario destinatario no existe", null);
 
         // Crear mensaje
-        var mensaje = new MensajeMovil
+        var mensaje = new Mensaje
         {
             RemitenteId = request.RemitenteId,
             DestinatarioId = request.DestinatarioId,
@@ -43,7 +43,7 @@ public class MensajeService
             FechaEnvio = DateTime.Now
         };
 
-        _db.MensajesMovil.Add(mensaje);
+        _db.Mensajes.Add(mensaje);
         await _db.SaveChangesAsync();
 
         var dto = new MensajeMovilDTO
@@ -66,7 +66,7 @@ public class MensajeService
     // ================================================================
     public async Task<List<MensajeMovilDTO>> ObtenerConversacionesAsync(int usuarioId)
     {
-        return await _db.MensajesMovil
+        return await _db.Mensajes
             .Include(m => m.Remitente)
                 .ThenInclude(u => u.Persona)
             .Include(m => m.Destinatario)
@@ -92,7 +92,7 @@ public class MensajeService
     // ================================================================
     public async Task<List<MensajeMovilDTO>> ObtenerConversacionConAsync(int usuarioActualId, int otroUsuarioId)
     {
-        return await _db.MensajesMovil
+        return await _db.Mensajes
             .Include(m => m.Remitente)
                 .ThenInclude(u => u.Persona)
             .Include(m => m.Destinatario)
@@ -121,13 +121,13 @@ public class MensajeService
     // ================================================================
     public async Task<(bool exito, string mensaje)> MarcarComoleidoAsync(int mensajeId)
     {
-        var mensaje = await _db.MensajesMovil.FirstOrDefaultAsync(m => m.IdMensaje == mensajeId);
+        var mensaje = await _db.Mensajes.FirstOrDefaultAsync(m => m.IdMensaje == mensajeId);
 
         if (mensaje == null)
             return (false, $"Mensaje con ID {mensajeId} no encontrado");
 
         mensaje.Leido = true;
-        _db.MensajesMovil.Update(mensaje);
+        _db.Mensajes.Update(mensaje);
         await _db.SaveChangesAsync();
 
         return (true, "Mensaje marcado como leído");
@@ -138,7 +138,7 @@ public class MensajeService
     // ================================================================
     public async Task<List<MensajeMovilDTO>> ObtenerNoLeidosAsync(int usuarioId)
     {
-        return await _db.MensajesMovil
+        return await _db.Mensajes
             .Include(m => m.Remitente)
                 .ThenInclude(u => u.Persona)
             .Include(m => m.Destinatario)

@@ -1,7 +1,7 @@
 ﻿// Models/MensajeMovil.cs
 namespace MarketSystemAPI.Models;
 
-public class MensajeMovil
+public class Mensaje
 {
     public int IdMensaje { get; set; }
     public int RemitenteId { get; set; }

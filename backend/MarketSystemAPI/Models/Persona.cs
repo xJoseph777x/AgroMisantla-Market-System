@@ -13,4 +13,6 @@ public class Persona
     public Usuario? Usuario { get; set; }
     public Cliente? Cliente { get; set; }
     public Vendedor? Vendedor { get; set; }
+    public List<Telefono> Telefonos { get; set; } = new();
+    public List<Direccion> Direcciones { get; set; } = new();
 }
