@@ -7,7 +7,6 @@ namespace MarketSystemAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
 public class ReportesWebController : ControllerBase
 {
     private readonly ReportesServiceWeb _service;

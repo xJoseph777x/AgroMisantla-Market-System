@@ -10,4 +10,6 @@ public class Usuario
 
     // Navegación
     public Persona? Persona { get; set; }
+    public List<Mensaje> MensajesEnviados { get; set; } = new();
+    public List<Mensaje> MensajesRecibidos { get; set; } = new();
 }

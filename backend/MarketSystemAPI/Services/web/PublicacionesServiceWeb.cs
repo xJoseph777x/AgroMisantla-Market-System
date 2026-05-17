@@ -37,7 +37,7 @@ public class PublicacionesServiceWeb
         }
 
         var productos = await query
-            .OrderByDescending(p => p.FechaPublicacion)
+            .OrderByDescending(p => p.FechaCreacion)
             .ToListAsync();
 
         return productos.Select(p => new PublicacionListadoWeb
@@ -48,7 +48,7 @@ public class PublicacionesServiceWeb
             Categoria = p.Categoria?.Nombre ?? "",
             Precio = p.Precio,
             Existencias = p.Existencias,
-            FechaPublicacion = p.FechaPublicacion,
+            FechaPublicacion = p.FechaCreacion,
             Estado = p.Activo
         }).ToList();
     }
@@ -69,12 +69,12 @@ public class PublicacionesServiceWeb
             Nombre = p.Nombre,
             Descripcion = p.Descripcion,
             Agricultor = $"{p.Vendedor!.Persona!.Nombre} {p.Vendedor.Persona.Apellido}",
-            IdVendedor = p.IdVendedor,
+            IdVendedor = p.VendedorId,
             Categoria = p.Categoria?.Nombre ?? "",
-            IdCategoria = p.IdCategoria,
+            IdCategoria = p.CategoriaId,
             Precio = p.Precio,
             Existencias = p.Existencias,
-            FechaPublicacion = p.FechaPublicacion,
+            FechaPublicacion = p.FechaCreacion,
             Estado = p.Activo
         };
     }

@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MarketSystemAPI.Models;
 
-namespace MarketSystemAPI.Data.Configurations.Mobile;
+namespace MarketSystemAPI.Data.Configurations;
 
 public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
 {

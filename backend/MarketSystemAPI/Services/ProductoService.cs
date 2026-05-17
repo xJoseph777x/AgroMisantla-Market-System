@@ -17,7 +17,7 @@ public class ProductoService
 
     public async Task<List<ProductoMovilDTO>> ObtenerTodosAsync()
     {
-        return await _db.ProductosMovil
+        return await _db.Productos
             .Include(p => p.Categoria)
             .Include(p => p.Vendedor)
                 .ThenInclude(v => v.Persona)
@@ -50,7 +50,7 @@ public class ProductoService
 
     public async Task<ProductoMovilDTO?> ObtenerPorIdAsync(int id)
     {
-        return await _db.ProductosMovil
+        return await _db.Productos
             .Include(p => p.Categoria)
             .Include(p => p.Vendedor)
                 .ThenInclude(v => v.Persona)
@@ -83,7 +83,7 @@ public class ProductoService
 
     public async Task<List<ProductoMovilDTO>> ObtenerPorCategoriaAsync(string nombreCategoria)
     {
-        return await _db.ProductosMovil
+        return await _db.Productos
             .Include(p => p.Categoria)
             .Include(p => p.Vendedor)
                 .ThenInclude(v => v.Persona)
@@ -116,7 +116,7 @@ public class ProductoService
 
     public async Task<List<ProductoMovilDTO>> ObtenerPorNombreAsync(string nombre)
     {
-        return await _db.ProductosMovil
+        return await _db.Productos
             .Include(p => p.Categoria)
             .Include(p => p.Vendedor)
                 .ThenInclude(v => v.Persona)

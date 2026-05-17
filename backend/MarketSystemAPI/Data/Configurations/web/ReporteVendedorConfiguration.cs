@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MarketSystemAPI.Models.Web;
+using MarketSystemAPI.Models;
 
 namespace MarketSystemAPI.Data.Configurations.Web;
 
-public class ReporteVendedorConfigurationWeb : IEntityTypeConfiguration<ReporteVendedorWeb>
+public class ReporteVendedorConfiguration : IEntityTypeConfiguration<ReporteVendedor>
 {
-    public void Configure(EntityTypeBuilder<ReporteVendedorWeb> builder)
+    public void Configure(EntityTypeBuilder<ReporteVendedor> builder)
     {
         builder.ToTable("ReporteVendedor");
         builder.HasKey(r => r.IdReporte);

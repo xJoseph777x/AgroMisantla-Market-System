@@ -1,8 +1,8 @@
-using MarketSystemAPI.Models;
+﻿using MarketSystemAPI.Models;
 
-namespace MarketSystemAPI.Models.Web;
+namespace MarketSystemAPI.Models;
 
-public class ReporteVendedorWeb
+public class ReporteVendedor
 {
     public int IdReporte { get; set; }
     public int IdVendedorReportado { get; set; }
@@ -15,5 +15,5 @@ public class ReporteVendedorWeb
 
     public Vendedor? VendedorReportado { get; set; }
     public Usuario? UsuarioReportante { get; set; }
-    public EstadoReporteWeb? EstadoReporte { get; set; }
+    public EstadoReporte? EstadoReporte { get; set; }
 }

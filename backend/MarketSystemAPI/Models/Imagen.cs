@@ -1,7 +1,7 @@
 ﻿// Models/ImagenMovil.cs
 namespace MarketSystemAPI.Models;
 
-public class ImagenMovil
+public class Imagen
 {
     public int IdImagen { get; set; }
     public int ProductId { get; set; }
@@ -9,5 +9,5 @@ public class ImagenMovil
     public int Orden { get; set; }
     public bool Principal { get; set; }
 
-    public ProductoMovil? Producto { get; set; }
+    public Producto? Producto { get; set; }
 }

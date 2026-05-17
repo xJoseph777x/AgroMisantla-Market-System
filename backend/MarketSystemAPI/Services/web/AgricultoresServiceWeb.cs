@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using MarketSystemAPI.Data;
 using MarketSystemAPI.DTOs.Web;
 using MarketSystemAPI.Models;
-using MarketSystemAPI.Models.Web;
 
 namespace MarketSystemAPI.Services.Web;
 
@@ -46,7 +45,7 @@ public class AgricultoresServiceWeb
         foreach (var v in vendedores)
         {
             var telefono = await _db.Telefonos
-                .Include(t => t.TipoTelefono)
+                .Include(t => t.Tipo)
                 .FirstOrDefaultAsync(t => t.IdPersona == v.IdPersona);
 
             var direccion = await _db.Direcciones
@@ -68,7 +67,7 @@ public class AgricultoresServiceWeb
         if (v == null) return null;
 
         var telefono = await _db.Telefonos
-            .Include(t => t.TipoTelefono)
+            .Include(t => t.Tipo)
             .FirstOrDefaultAsync(t => t.IdPersona == v.IdPersona);
 
         var direccion = await _db.Direcciones
@@ -82,7 +81,7 @@ public class AgricultoresServiceWeb
             Apellido = v.Persona.Apellido,
             Correo = v.Persona.Usuario?.Correo ?? "",
             Telefono = telefono?.Numero ?? "",
-            TipoTelefono = telefono?.TipoTelefono?.Nombre ?? "",
+            TipoTelefono = telefono?.Tipo?.Nombre ?? "",
             Municipio = direccion?.Municipio ?? "",
             Ciudad = direccion?.Ciudad ?? "",
             Descripcion = v.Descripcion,
@@ -131,7 +130,7 @@ public class AgricultoresServiceWeb
         };
         _db.Vendedores.Add(vendedor);
 
-        var telefono = new TelefonoWeb
+        var telefono = new Telefono
         {
             IdPersona = persona.IdPersona,
             Numero = request.Telefono,
@@ -139,7 +138,7 @@ public class AgricultoresServiceWeb
         };
         _db.Telefonos.Add(telefono);
 
-        var direccion = new DireccionWeb
+        var direccion = new Direccion
         {
             IdPersona = persona.IdPersona,
             Municipio = request.Municipio,
@@ -230,7 +229,7 @@ public class AgricultoresServiceWeb
         return (true, "Agricultor eliminado correctamente");
     }
 
-    private AgricultorListadoWeb MapearListado(Vendedor v, TelefonoWeb? tel, DireccionWeb? dir)
+    private AgricultorListadoWeb MapearListado(Vendedor v, Telefono? tel, Direccion? dir)
     {
         return new AgricultorListadoWeb
         {
@@ -239,7 +238,7 @@ public class AgricultoresServiceWeb
             NombreCompleto = $"{v.Persona!.Nombre} {v.Persona.Apellido}",
             Correo = v.Persona.Usuario?.Correo ?? "",
             Telefono = tel?.Numero ?? "",
-            TipoTelefono = tel?.TipoTelefono?.Nombre ?? "",
+            TipoTelefono = tel?.Tipo?.Nombre ?? "",
             Municipio = dir?.Municipio ?? "",
             Ciudad = dir?.Ciudad ?? "",
             Verificado = v.Verificado,

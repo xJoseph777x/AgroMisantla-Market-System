@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MarketSystemAPI.Data;
 using MarketSystemAPI.DTOs.Web;
-using MarketSystemAPI.Models.Web;
 
 namespace MarketSystemAPI.Services.Web;
 
@@ -46,7 +45,7 @@ public class CategoriasServiceWeb
         if (nombreExiste)
             return (false, "Ya existe una categoria con ese nombre");
 
-        var categoria = new CategoriaWeb
+        var categoria = new Models.Categoria
         {
             Nombre = request.Nombre,
             Descripcion = request.Descripcion,

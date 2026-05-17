@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MarketSystemAPI.Models.Web;
+using MarketSystemAPI.Models;
 
 namespace MarketSystemAPI.Data.Configurations.Web;
 
-public class EstadoReporteConfigurationWeb : IEntityTypeConfiguration<EstadoReporteWeb>
+public class EstadoReporteConfiguration : IEntityTypeConfiguration<EstadoReporte>
 {
-    public void Configure(EntityTypeBuilder<EstadoReporteWeb> builder)
+    public void Configure(EntityTypeBuilder<EstadoReporte> builder)
     {
         builder.ToTable("EstadoReporte");
         // PK columna en BD: idEstado
