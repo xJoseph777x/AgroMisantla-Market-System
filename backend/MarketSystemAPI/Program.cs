@@ -1,4 +1,5 @@
 ﻿using MarketSystemAPI.Data;
+using MarketSystemAPI.Hubs;
 using MarketSystemAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -7,17 +8,16 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// =======================================
-// ========================
-// CONEXI�N A SQL SERVER
-// No modificar � configurar en appsettings.json local
+// ================================================================
+// CONEXIÓN A SQL SERVER
 // ================================================================
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// JWT AUTENTICACI�N
-// No modificar - compartido por toda la API
+// ================================================================
+// JWT AUTENTICACIÓN
+// ================================================================
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
 var jwtAudience = builder.Configuration["Jwt:Audience"]!;
@@ -36,49 +36,54 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtKey))
         };
+
+        // Configurar SignalR para recibir token en query string
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+
+                // Buscar token en query string para SignalR
+                if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hub/mensajes"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
 
 // ================================================================
-// SERVICIOS MOBILE - Joseph
+// SERVICIOS
 // ================================================================
-
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ProductoService>();
 builder.Services.AddScoped<MensajeService>();
+builder.Services.AddSignalR();
 
-
-// ================================================================
-//FIN SERVICIOS MOBILE
-// ================================================================
-
-
-// ================================================================
-// empieza web
-// ================================================================
+// Servicios Web
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.AuthServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.DashboardServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.AgricultoresServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.PublicacionesServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.ReportesServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.CategoriasServiceWeb>();
-// ================================================================
-// termina web
-// ================================================================
-
-
 
 // ================================================================
-// No modificar
+// CORS
 // ================================================================
 builder.Services.AddCors(options =>
 {
-    options.AddDefaultPolicy(policy =>
+    options.AddPolicy("AllowAll", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.SetIsOriginAllowed(_ => true)
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
@@ -90,7 +95,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Market System API",
         Version = "v1",
-        Description = "API para plataforma de comercio agr�cola"
+        Description = "API para plataforma de comercio agrícola"
     });
 
     options.AddSecurityDefinition("Bearer", new()
@@ -119,14 +124,15 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-
-
 // ================================================================
-// PIPELINE HTTP - No modificar 
+// PIPELINE HTTP
 // ================================================================
 var app = builder.Build();
 
-builder.WebHost.UseUrls("http://localhost:5284", "http://*:5284");
+// Configurar puertos
+app.Urls.Clear();
+app.Urls.Add("http://localhost:5284");
+app.Urls.Add("http://0.0.0.0:5284");
 
 if (app.Environment.IsDevelopment())
 {
@@ -134,8 +140,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors();
+app.UseStaticFiles();
+app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Mapear Hub ANTES de MapControllers
+app.MapHub<MensajeHub>("/hub/mensajes");
 app.MapControllers();
+
+app.Run();
 app.Run();

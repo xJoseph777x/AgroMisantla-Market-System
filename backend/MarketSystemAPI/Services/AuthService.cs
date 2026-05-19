@@ -96,7 +96,8 @@ public class AuthService
             Mensaje = "Login exitoso",
             IdRol = usuario.Persona!.RolId,
             Nombre = usuario.Persona.Nombre,
-            Apellido = usuario.Persona.Apellido
+            Apellido = usuario.Persona.Apellido,
+            IdUsuario = usuario.IdUsuario
         };
 
         return (true, 200, "Login exitoso", response);

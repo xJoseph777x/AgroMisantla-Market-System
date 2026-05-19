@@ -1,6 +1,8 @@
-using Microsoft.EntityFrameworkCore;
 using MarketSystemAPI.Data;
+using MarketSystemAPI.DTOs.Reportes;
 using MarketSystemAPI.DTOs.Web;
+using MarketSystemAPI.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace MarketSystemAPI.Services.Web;
 
@@ -100,5 +102,53 @@ public class ReportesServiceWeb
 
         await _db.SaveChangesAsync();
         return (true, $"Reporte cambiado a '{nuevoEstado}'");
+    }
+
+    public async Task<(bool exito, string mensaje, ReporteCreadoDTO? datos)> CrearReporteAsync(CrearReporteDTO request)
+    {
+        // Validar que el vendedor exista
+        var vendedor = await _db.Vendedores.FindAsync(request.IdVendedorReportado);
+        if (vendedor == null)
+            return (false, "El vendedor reportado no existe", null);
+
+        // Validar que el usuario exista
+        var usuario = await _db.Usuarios.FindAsync(request.IdUsuarioReportante);
+        if (usuario == null)
+            return (false, "El usuario reportante no existe", null);
+
+        // Validar que no sea el mismo usuario
+        if (vendedor.IdPersona == usuario.IdPersona)
+            return (false, "No puedes reportarte a ti mismo", null);
+
+        // Validar motivo
+        if (string.IsNullOrWhiteSpace(request.Motivo))
+            return (false, "El motivo es obligatorio", null);
+
+        // Obtener estado por defecto (pendiente)
+        var estadoPendiente = await _db.EstadosReporte
+            .FirstOrDefaultAsync(e => e.Nombre == "pendiente");
+
+        if (estadoPendiente == null)
+            return (false, "No se encontró el estado pendiente", null);
+
+        // Crear reporte
+        var reporte = new ReporteVendedor
+        {
+            IdVendedorReportado = request.IdVendedorReportado,
+            IdUsuarioReportante = request.IdUsuarioReportante,
+            Motivo = request.Motivo,
+            Descripcion = request.Descripcion,
+            IdEstado = estadoPendiente.IdEstadoReporte,
+            FechaReporte = DateTime.Now
+        };
+
+        _db.ReportesVendedor.Add(reporte);
+        await _db.SaveChangesAsync();
+
+        return (true, "Reporte creado exitosamente", new ReporteCreadoDTO
+        {
+            IdReporte = reporte.IdReporte,
+            Mensaje = "Reporte creado exitosamente"
+        });
     }
 }

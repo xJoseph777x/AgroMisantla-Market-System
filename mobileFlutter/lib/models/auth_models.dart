@@ -62,6 +62,7 @@ class LoginResponse {
   final int idRol;
   final String nombre;
   final String apellido;
+  final int idUsuario;
 
   LoginResponse({
     required this.token,
@@ -69,6 +70,7 @@ class LoginResponse {
     required this.idRol,
     required this.nombre,
     required this.apellido,
+    required this.idUsuario
   });
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
@@ -78,13 +80,14 @@ class LoginResponse {
       idRol: json['idRol'] ?? 0,
       nombre: json['nombre'] ?? '',
       apellido: json['apellido'] ?? '',
+      idUsuario: json['idUsuario'] ?? 0,
     );
   }
 }
 
 // Modelo auxiliar para el usuario en la app
 class AppUser {
-  final int id; // Necesitaremos obtener el ID de otro endpoint o del token
+  final int id;
   final String nombre;
   final String apellido;
   final String correo;

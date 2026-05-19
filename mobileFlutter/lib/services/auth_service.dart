@@ -160,4 +160,23 @@ class AuthService {
     await _storage.write(key: 'jwt_token', value: newToken);
     print('🔄 Token actualizado manualmente');
   }
+
+  // Agrega estos métodos al AuthService
+
+  Future<void> saveUserId(int userId) async {
+    await _storage.write(key: 'user_id', value: userId.toString());
+    print('UserId guardado: $userId');
+  }
+
+  Future<String?> getUserId() async {
+    return await _storage.read(key: 'user_id');
+  }
+
+  Future<void> verificarToken() async {
+    final token = await _storage.read(key: 'jwt_token');
+    print('Token almacenado: ${token != null ? "SI" : "NO"}');
+    if (token != null && token.isNotEmpty) {
+      print('Token (primeros 50 chars): ${token.substring(0, token.length > 50 ? 50 : token.length)}...');
+    }
+  }
 }

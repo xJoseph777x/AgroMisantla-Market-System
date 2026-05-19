@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'config/theme.dart';
+import 'config/app_config.dart';
 import 'config/api_client.dart';
 import 'services/auth_service.dart';
+import 'services/product_service.dart';
+import 'services/chat_service.dart';
 import 'providers/auth_provider.dart';
+import 'providers/product_provider.dart';
+import 'providers/chat_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/products/products_screen.dart';
+import 'screens/profile/profile_screen.dart';
+import 'screens/chat/chat_list_screen.dart';
+import 'screens/products/create_product_screen.dart';
 
 void main() {
+  AppConfig.printConfig();
   runApp(const MyApp());
 }
 
@@ -18,15 +28,35 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // Proveedores globales
         ChangeNotifierProvider(
           create: (context) {
             final apiClient = ApiClient();
             final authService = AuthService(apiClient);
             final authProvider = AuthProvider(authService: authService);
-            // Inicializar verificación de autenticación
             authProvider.checkAuthStatus();
             return authProvider;
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final apiClient = ApiClient();
+            final productService = ProductService(
+              apiClient,
+              baseUrl: AppConfig.apiBaseUrl,
+              token: null,
+            );
+            return ProductProvider(productService: productService);
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final authProvider = Provider.of<AuthProvider>(context, listen: false);
+            final token = authProvider.token;
+
+            return ChatProvider(
+              baseUrl: AppConfig.apiBaseUrl,
+              token: token,
+            );
           },
         ),
       ],
@@ -38,13 +68,18 @@ class MyApp extends StatelessWidget {
         routes: {
           '/': (context) => const AuthWrapper(),
           '/login': (context) => const LoginScreen(),
-          '/home': (context) => const HomeScreen(),
+          '/home': (context) => const MainScreen(initialIndex: 0),
+          '/products': (context) => const MainScreen(initialIndex: 1),
+          '/chat': (context) => const MainScreen(initialIndex: 2),
+          '/profile': (context) => const MainScreen(initialIndex: 3),
+          '/create-product': (context) => const CreateProductScreen(),
         },
       ),
     );
   }
 }
 
+// Wrapper para verificar autenticación
 class AuthWrapper extends StatelessWidget {
   const AuthWrapper({Key? key}) : super(key: key);
 
@@ -52,7 +87,6 @@ class AuthWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
 
-    // Mostrar loading mientras verifica
     if (authProvider.isCheckingAuth) {
       return const Scaffold(
         body: Center(
@@ -61,20 +95,95 @@ class AuthWrapper extends StatelessWidget {
             children: [
               CircularProgressIndicator(),
               SizedBox(height: 16),
-              Text('Verificando sesión...'),
+              Text('Verificando sesion...'),
             ],
           ),
         ),
       );
     }
 
-    // Decidir a qué pantalla ir
     if (authProvider.isAuthenticated) {
-      print('✅ Usuario autenticado, redirigiendo a Home');
-      return const HomeScreen();
+      return const MainScreen(initialIndex: 0);
     } else {
-      print('❌ Usuario no autenticado, redirigiendo a Login');
       return const LoginScreen();
     }
+  }
+}
+
+// Pantalla principal con BottomNavigationBar
+class MainScreen extends StatefulWidget {
+  final int initialIndex;
+
+  const MainScreen({
+    Key? key,
+    this.initialIndex = 0,
+  }) : super(key: key);
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  late int _currentIndex;
+
+  final List<Widget> _screens = [
+    const HomeScreen(),
+    const ProductsScreen(),
+    const ChatListScreen(),
+    const ProfileScreen(),
+  ];
+
+  final List<String> _titles = [
+    'Inicio',
+    'Productos',
+    'Mensajes',
+    'Perfil',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _screens,
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Inicio',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_bag_outlined),
+            activeIcon: Icon(Icons.shopping_bag),
+            label: 'Productos',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat_bubble_outline),
+            activeIcon: Icon(Icons.chat_bubble),
+            label: 'Mensajes',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Perfil',
+          ),
+        ],
+      ),
+    );
   }
 }

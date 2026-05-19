@@ -66,25 +66,60 @@ public class MensajeService
     // ================================================================
     public async Task<List<MensajeMovilDTO>> ObtenerConversacionesAsync(int usuarioId)
     {
-        return await _db.Mensajes
+        var usuario = await _db.Usuarios
+            .Include(u => u.Persona)
+                .ThenInclude(p => p.Rol)
+            .FirstOrDefaultAsync(u => u.IdUsuario == usuarioId);
+
+        if (usuario == null)
+            return new List<MensajeMovilDTO>();
+
+        int rolActual = usuario.Persona!.RolId;
+
+        // Filtrar ANTES del Select
+        var query = _db.Mensajes
             .Include(m => m.Remitente)
                 .ThenInclude(u => u.Persona)
+                    .ThenInclude(p => p.Rol)
             .Include(m => m.Destinatario)
                 .ThenInclude(u => u.Persona)
-            .Where(m => m.RemitenteId == usuarioId || m.DestinatarioId == usuarioId)
+                    .ThenInclude(p => p.Rol)
+            .Where(m => (m.RemitenteId == usuarioId || m.DestinatarioId == usuarioId));
+
+        // Filtrar según el rol AQUÍ, con los datos de la BD
+        if (rolActual == 2) // Vendedor - solo clientes
+        {
+            query = query.Where(m =>
+                (m.RemitenteId == usuarioId && m.Destinatario!.Persona!.RolId == 3) ||
+                (m.DestinatarioId == usuarioId && m.Remitente!.Persona!.RolId == 3)
+            );
+        }
+        else if (rolActual == 3) // Cliente - solo vendedores
+        {
+            query = query.Where(m =>
+                (m.RemitenteId == usuarioId && m.Destinatario!.Persona!.RolId == 2) ||
+                (m.DestinatarioId == usuarioId && m.Remitente!.Persona!.RolId == 2)
+            );
+        }
+
+        var mensajes = await query
+            .OrderByDescending(m => m.FechaEnvio)
             .Select(m => new MensajeMovilDTO
             {
                 IdMensaje = m.IdMensaje,
                 RemitenteId = m.RemitenteId,
                 RemitenteNombre = $"{m.Remitente!.Persona!.Nombre} {m.Remitente.Persona.Apellido}",
+                RemitenteRol = m.Remitente!.Persona!.RolId,
                 DestinatarioId = m.DestinatarioId,
                 DestinatarioNombre = $"{m.Destinatario!.Persona!.Nombre} {m.Destinatario.Persona.Apellido}",
+                DestinatarioRol = m.Destinatario!.Persona!.RolId,
                 Contenido = m.Contenido,
                 Leido = m.Leido,
                 FechaEnvio = m.FechaEnvio
             })
-            .OrderByDescending(m => m.FechaEnvio)
             .ToListAsync();
+
+        return mensajes;
     }
 
     // ================================================================
@@ -92,6 +127,27 @@ public class MensajeService
     // ================================================================
     public async Task<List<MensajeMovilDTO>> ObtenerConversacionConAsync(int usuarioActualId, int otroUsuarioId)
     {
+        var usuarioActual = await _db.Usuarios
+            .Include(u => u.Persona)
+                .ThenInclude(p => p.Rol)
+            .FirstOrDefaultAsync(u => u.IdUsuario == usuarioActualId);
+
+        var otroUsuario = await _db.Usuarios
+            .Include(u => u.Persona)
+                .ThenInclude(p => p.Rol)
+            .FirstOrDefaultAsync(u => u.IdUsuario == otroUsuarioId);
+
+        if (usuarioActual == null || otroUsuario == null)
+            return new List<MensajeMovilDTO>();
+
+        // Validar que sean roles compatibles
+        int rolActual = usuarioActual.Persona!.RolId;
+        int rolOtro = otroUsuario.Persona!.RolId;
+
+        bool rolesCompatibles = (rolActual == 2 && rolOtro == 3) || (rolActual == 3 && rolOtro == 2);
+        if (!rolesCompatibles)
+            return new List<MensajeMovilDTO>();
+
         return await _db.Mensajes
             .Include(m => m.Remitente)
                 .ThenInclude(u => u.Persona)
@@ -101,18 +157,20 @@ public class MensajeService
                 (m.RemitenteId == usuarioActualId && m.DestinatarioId == otroUsuarioId) ||
                 (m.RemitenteId == otroUsuarioId && m.DestinatarioId == usuarioActualId)
             )
+            .OrderBy(m => m.FechaEnvio)
             .Select(m => new MensajeMovilDTO
             {
                 IdMensaje = m.IdMensaje,
                 RemitenteId = m.RemitenteId,
                 RemitenteNombre = $"{m.Remitente!.Persona!.Nombre} {m.Remitente.Persona.Apellido}",
+                RemitenteRol = m.Remitente!.Persona!.RolId,
                 DestinatarioId = m.DestinatarioId,
                 DestinatarioNombre = $"{m.Destinatario!.Persona!.Nombre} {m.Destinatario.Persona.Apellido}",
+                DestinatarioRol = m.Destinatario!.Persona!.RolId,
                 Contenido = m.Contenido,
                 Leido = m.Leido,
                 FechaEnvio = m.FechaEnvio
             })
-            .OrderBy(m => m.FechaEnvio)
             .ToListAsync();
     }
 
@@ -149,8 +207,10 @@ public class MensajeService
                 IdMensaje = m.IdMensaje,
                 RemitenteId = m.RemitenteId,
                 RemitenteNombre = $"{m.Remitente!.Persona!.Nombre} {m.Remitente.Persona.Apellido}",
+                RemitenteRol = m.Remitente!.Persona!.RolId,
                 DestinatarioId = m.DestinatarioId,
                 DestinatarioNombre = $"{m.Destinatario!.Persona!.Nombre} {m.Destinatario.Persona.Apellido}",
+                DestinatarioRol = m.Destinatario!.Persona!.RolId,
                 Contenido = m.Contenido,
                 Leido = m.Leido,
                 FechaEnvio = m.FechaEnvio
