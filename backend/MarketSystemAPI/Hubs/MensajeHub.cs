@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
+using MarketSystemAPI.Data;
 using MarketSystemAPI.DTOs.Mensajes;
+using MarketSystemAPI.Models;
 using MarketSystemAPI.Services;
 
 namespace MarketSystemAPI.Hubs;
@@ -7,72 +9,95 @@ namespace MarketSystemAPI.Hubs;
 public class MensajeHub : Hub
 {
     private readonly MensajeService _mensajeService;
+    private readonly AppDbContext _db;
 
-    public MensajeHub(MensajeService mensajeService)
+    // Diccionario para mapear usuarioId con connectionId
+    private static Dictionary<int, string> UsuariosConectados = new();
+
+    public MensajeHub(MensajeService mensajeService, AppDbContext db)
     {
         _mensajeService = mensajeService;
+        _db = db;
     }
 
-    // Cliente se conecta al Hub
+    // Cuando un cliente se conecta
     public override async Task OnConnectedAsync()
     {
-        var usuarioId = Context.User?.FindFirst("sub")?.Value ?? Context.ConnectionId;
-        await Groups.AddToGroupAsync(Context.ConnectionId, $"usuario_{usuarioId}");
+        // Esperar a que se registre el usuario
         await base.OnConnectedAsync();
     }
 
-    // Enviar mensaje en tiempo real
-    public async Task EnviarMensaje(int remitenteId, int destinatarioId, string contenido)
+    // Registrar usuario conectado
+    public async Task RegistrarUsuario(int usuarioId)
     {
-        try
+        lock (UsuariosConectados)
         {
-            var request = new EnviarMensajeRequestDTO
-            {
-                RemitenteId = remitenteId,
-                DestinatarioId = destinatarioId,
-                Contenido = contenido
-            };
-
-            var (exito, mensaje, datos) = await _mensajeService.EnviarMensajeAsync(request);
-
-            if (exito)
-            {
-                // Notificar al destinatario
-                await Clients.Group($"usuario_{destinatarioId}")
-                    .SendAsync("RecebirMensaje", datos);
-
-                // Confirmar al remitente
-                await Clients.Caller
-                    .SendAsync("MensajeEnviado", datos);
-            }
+            if (UsuariosConectados.ContainsKey(usuarioId))
+                UsuariosConectados[usuarioId] = Context.ConnectionId;
             else
-            {
-                await Clients.Caller.SendAsync("Error", mensaje);
-            }
+                UsuariosConectados.Add(usuarioId, Context.ConnectionId);
         }
-        catch (Exception ex)
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, $"usuario_{usuarioId}");
+        await Clients.All.SendAsync("UsuarioEnLinea", usuarioId);
+    }
+
+    // Enviar mensaje en tiempo real
+    public async Task EnviarMensaje(EnviarMensajeRequestDTO request)
+    {
+        // Usar el servicio existente para guardar en BD
+        var (exito, mensaje, datos) = await _mensajeService.EnviarMensajeAsync(request);
+
+        if (!exito)
         {
-            await Clients.Caller.SendAsync("Error", $"Error: {ex.Message}");
+            await Clients.Caller.SendAsync("Error", mensaje);
+            return;
         }
+
+        // Enviar al destinatario en tiempo real si está conectado
+        if (UsuariosConectados.TryGetValue(request.DestinatarioId, out var connectionId))
+        {
+            await Clients.Client(connectionId).SendAsync("RecibirMensaje", datos);
+        }
+
+        // Confirmar al remitente que se envió
+        await Clients.Caller.SendAsync("MensajeEnviado", datos);
     }
 
     // Marcar mensaje como leído
-    public async Task MarcarComoLeido(int mensajeId, int remitenteId)
+    public async Task MarcarComoLeido(int mensajeId)
     {
-        try
-        {
-            var (exito, mensaje) = await _mensajeService.MarcarComoleidoAsync(mensajeId);
+        var (exito, mensaje) = await _mensajeService.MarcarComoleidoAsync(mensajeId);
 
-            if (exito)
+        if (exito)
+        {
+            // Obtener el mensaje para saber quién es el remitente
+            var msgBD = await _db.Mensajes.FindAsync(mensajeId);
+            if (msgBD != null)
             {
-                // Notificar al remitente que fue leído
-                await Clients.Group($"usuario_{remitenteId}")
-                    .SendAsync("MensajeLeido", mensajeId);
+                // Notificar al remitente que el mensaje fue leído
+                if (UsuariosConectados.TryGetValue(msgBD.RemitenteId, out var connectionId))
+                {
+                    await Clients.Client(connectionId).SendAsync("MensajeLeido", mensajeId);
+                }
             }
         }
-        catch (Exception ex)
+    }
+
+    // Cuando se desconecta
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        // Buscar y remover el usuario
+        var usuarioId = UsuariosConectados.FirstOrDefault(x => x.Value == Context.ConnectionId).Key;
+        if (usuarioId != 0)
         {
-            await Clients.Caller.SendAsync("Error", $"Error: {ex.Message}");
+            lock (UsuariosConectados)
+            {
+                UsuariosConectados.Remove(usuarioId);
+            }
+            await Clients.All.SendAsync("UsuarioEnLinea", usuarioId); // Notificar que está offline
         }
+
+        await base.OnDisconnectedAsync(exception);
     }
 }

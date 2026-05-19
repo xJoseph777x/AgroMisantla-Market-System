@@ -10,7 +10,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  bool _isCheckingAuth = true;  // ✅ NUEVO: estado de verificación inicial
+  bool _isCheckingAuth = true;
   bool get isCheckingAuth => _isCheckingAuth;
 
   String? _errorMessage;
@@ -27,6 +27,12 @@ class AuthProvider extends ChangeNotifier {
 
   int? _userRole;
   int? get userRole => _userRole;
+
+  int? _userId;
+  int? get userId => _userId;
+
+  String? _token;
+  String? get token => _token;
 
   bool get isAuthenticated => _userNombre != null && _userNombre!.isNotEmpty;
 
@@ -47,6 +53,20 @@ class AuthProvider extends ChangeNotifier {
       _userApellido = loginResponse.apellido;
       _userCorreo = correo;
       _userRole = loginResponse.idRol;
+      _userId = loginResponse.idUsuario;
+      _token = loginResponse.token;
+
+      // Guardar en storage
+      await authService.saveUserId(loginResponse.idUsuario);
+
+      print('✅ Login exitoso');
+      print('👤 userId guardado en memory: $_userId');
+      print('💾 userId guardado en storage: ${loginResponse.idUsuario}');
+
+      // Verificar que se guardó
+      final verify = await authService.getUserId();
+      print('🔍 Verificación - userId en storage: $verify');
+
       notifyListeners();
       return true;
     } else {
@@ -70,8 +90,19 @@ class AuthProvider extends ChangeNotifier {
     _setLoading(false);
 
     if (result['success']) {
-      notifyListeners();
-      return true;
+      // Hacer login automático después de registro
+      print('📝 Registro exitoso, haciendo login automático...');
+      final loginSuccess = await login(correo, contrasena);
+
+      if (loginSuccess) {
+        print('✅ Login automático completado después de registro');
+        return true;
+      } else {
+        _errorMessage = 'Error al hacer login automático';
+        print('❌ Error en login automático: $_errorMessage');
+        notifyListeners();
+        return false;
+      }
     } else {
       _errorMessage = result['message'];
       notifyListeners();
@@ -85,6 +116,9 @@ class AuthProvider extends ChangeNotifier {
     _userApellido = null;
     _userCorreo = null;
     _userRole = null;
+    _userId = null;
+    _token = null;
+    notifyListeners();
     notifyListeners();
   }
 
@@ -92,24 +126,54 @@ class AuthProvider extends ChangeNotifier {
     _isCheckingAuth = true;
     notifyListeners();
 
+    print('🔍 Verificando estado de autenticación...');
+
+    // Esperar un poco para asegurar que el storage está listo
+    await Future.delayed(const Duration(milliseconds: 500));
+
     final isLogged = await authService.isLoggedIn();
-    print('🔍 Verificando autenticación: isLogged = $isLogged');
 
     if (isLogged) {
+      print('✅ Usuario tiene sesión activa');
+
+      // Intentar 3 veces si falla la primera
+      String? userIdStr;
+      for (int i = 0; i < 3; i++) {
+        userIdStr = await authService.getUserId();
+        print('   - Intento ${i + 1}: userIdStr = $userIdStr');
+
+        if (userIdStr != null && userIdStr.isNotEmpty) {
+          break;
+        }
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+
       final userData = await authService.getUserData();
-      print('📱 Datos de usuario recuperados: ${userData['nombre']} ${userData['apellido']}');
+      final token = await authService.getToken();
+
+      print('📋 Datos leídos del storage:');
+      print('   - nombre: ${userData['nombre']}');
+      print('   - userIdStr: $userIdStr');
+      print('   - token: ${token != null ? "Existe" : "null"}');
 
       _userNombre = userData['nombre'];
       _userApellido = userData['apellido'];
       _userCorreo = userData['correo'];
       _userRole = int.tryParse(userData['rol'] ?? '0');
+      _userId = userIdStr != null ? int.tryParse(userIdStr) : null;
+      _token = token;
 
-      print('✅ Sesión restaurada para: $_userNombre $_userApellido');
+      print('👤 userId después de parse: $_userId');
     } else {
-      print('⚠️ No hay sesión guardada');
+      print('❌ No hay sesión activa');
     }
 
     _isCheckingAuth = false;
+    notifyListeners();
+  }
+
+  void setUserId(int id) {
+    _userId = id;
     notifyListeners();
   }
 

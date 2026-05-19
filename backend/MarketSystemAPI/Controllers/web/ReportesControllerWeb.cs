@@ -1,7 +1,8 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+using MarketSystemAPI.DTOs.Reportes;
 using MarketSystemAPI.DTOs.Web;
 using MarketSystemAPI.Services.Web;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MarketSystemAPI.Controllers;
 
@@ -43,5 +44,22 @@ public class ReportesWebController : ControllerBase
         var (exito, mensaje) = await _service.CambiarEstadoAsync(id, request.NuevoEstado);
         if (!exito) return BadRequest(new { mensaje });
         return Ok(new { mensaje });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CrearReporte([FromBody] CrearReporteDTO request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Motivo))
+            return BadRequest(new { mensaje = "El motivo del reporte es obligatorio" });
+
+        if (request.IdVendedorReportado <= 0 || request.IdUsuarioReportante <= 0)
+            return BadRequest(new { mensaje = "IDs de usuario inválidos" });
+
+        var (exito, mensaje, datos) = await _service.CrearReporteAsync(request);
+
+        if (!exito)
+            return BadRequest(new { mensaje });
+
+        return StatusCode(201, new { mensaje, datos });
     }
 }

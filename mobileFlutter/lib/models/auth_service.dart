@@ -61,6 +61,7 @@ class AuthService {
         await _storage.write(key: 'user_apellido', value: loginResponse.apellido);
         await _storage.write(key: 'user_correo', value: request.correo);
         await _storage.write(key: 'user_role', value: loginResponse.idRol.toString());
+        await _storage.write(key: 'user_id', value: loginResponse.idUsuario.toString());
 
         return {
           'success': true,
@@ -116,5 +117,18 @@ class AuthService {
   Future<bool> isLoggedIn() async {
     final token = await getToken();
     return token != null && token.isNotEmpty;
+  }
+  //Evento para obtener el id del usuario
+  Future<String?> getUserId() async {
+    return await _storage.read(key: 'user_id');
+  }
+
+  Future<void> saveUserId(int userId) async {
+    await _storage.write(key: 'user_id', value: userId.toString());
+    print('💾 userId guardado en storage: $userId');
+
+    // Verificar que se guardó
+    final verify = await _storage.read(key: 'user_id');
+    print('✅ userId verificado en storage: $verify');
   }
 }

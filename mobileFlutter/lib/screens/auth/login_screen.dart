@@ -6,6 +6,7 @@ import '../../widgets/custom_text_field.dart';
 import '../../providers/auth_provider.dart';
 import 'register_screen.dart';
 import '../home/home_screen.dart';
+import '../../main.dart'; // Para importar MainScreen
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -37,12 +38,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (success && mounted) {
         print('✅ Login exitoso, navegando a Home...');
-        // Usar pushAndRemoveUntil para limpiar el stack
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-              (route) => false,  // Elimina todas las rutas anteriores
-        );
+
+        Navigator.pushReplacementNamed(context, '/home');
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -202,5 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+
   }
+
 }

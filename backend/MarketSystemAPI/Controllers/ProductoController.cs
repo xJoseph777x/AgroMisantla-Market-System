@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using MarketSystemAPI.DTOs.Productos;
+﻿using MarketSystemAPI.DTOs.Productos;
 using MarketSystemAPI.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MarketSystemAPI.Controllers;
 
@@ -104,4 +105,96 @@ public class ProductoController : ControllerBase
             return StatusCode(500, new { mensaje = $"Error al buscar por nombre: {ex.Message}" });
         }
     }
+
+    // ================================================================
+    // GET /api/Producto/ubicacion?municipio=&ciudad=&estado=
+    // Filtrar productos por ubicación del vendedor
+    // ================================================================
+    [HttpGet("ubicacion")]
+    public async Task<ActionResult<List<ProductoMovilDTO>>> GetByUbicacion(
+        [FromQuery] string? municipio,
+        [FromQuery] string? ciudad,
+        [FromQuery] string? estado)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(municipio) &&
+                string.IsNullOrWhiteSpace(ciudad) &&
+                string.IsNullOrWhiteSpace(estado))
+                return BadRequest(new { mensaje = "Debes proporcionar al menos municipio, ciudad o estado" });
+
+            var productos = await _service.ObtenerPorUbicacionAsync(municipio, ciudad, estado);
+
+            if (productos.Count == 0)
+                return NotFound(new { mensaje = "No hay productos disponibles en esa ubicación" });
+
+            return Ok(productos);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { mensaje = $"Error al filtrar por ubicación: {ex.Message}" });
+        }
+    }
+
+    // ================================================================
+    // POST /api/Producto/{vendedorId}
+    // Crear un nuevo producto (solo vendedores)
+    // ================================================================
+    [HttpPost("{vendedorId}")]
+    public async Task<ActionResult<ProductoCreadoDTO>> CrearProducto(
+    int vendedorId,
+    [FromBody] CrearProductoDTO request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Nombre))
+                return BadRequest(new { mensaje = "El nombre del producto es obligatorio" });
+
+            if (request.Precio <= 0)
+                return BadRequest(new { mensaje = "El precio debe ser mayor a 0" });
+
+            if (request.CategoriaId <= 0)
+                return BadRequest(new { mensaje = "Debes seleccionar una categoría válida" });
+
+            if (vendedorId <= 0)
+                return BadRequest(new { mensaje = "ID de vendedor inválido" });
+
+            var (exito, mensaje, datos) = await _service.CrearProductoAsync(vendedorId, request);
+
+            if (!exito)
+                return BadRequest(new { mensaje });
+
+            return StatusCode(201, new { mensaje, datos });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { mensaje = $"Error al crear producto: {ex.Message}" });
+        }
+    }
+
+    // ================================================================
+    // DELETE /api/Producto/{id}?vendedorId={vendedorId}
+    // Eliminar un producto (solo el vendedor propietario)
+    // ================================================================
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> EliminarProducto(int id, [FromQuery] int vendedorId)
+    {
+        try
+        {
+            if (id <= 0 || vendedorId <= 0)
+                return BadRequest(new { mensaje = "IDs inválidos" });
+
+            var (exito, mensaje) = await _service.EliminarProductoAsync(id, vendedorId);
+
+            if (!exito)
+                return BadRequest(new { mensaje });
+
+            return Ok(new { mensaje });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { mensaje = $"Error al eliminar producto: {ex.Message}" });
+        }
+    }
+
 }
