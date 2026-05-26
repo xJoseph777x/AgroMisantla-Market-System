@@ -10,25 +10,23 @@
 
 <div class="contenedor">
 
-    <!-- Barra lateral -->
-    <aside class="barraLateral">
+    <header class="barraSuperior">
         <div class="logo">
             <h2>AgroMisantla</h2>
             <p>Panel Admin</p>
         </div>
-        <nav>
+        <nav class="navSuperior">
             <a href="principal.html">Inicio</a>
             <a href="agricultores.html" class="activo">Agricultores</a>
             <a href="publicaciones.html">Publicaciones</a>
             <a href="reportes.html">Reportes</a>
             <a href="categorias.html">Categorias</a>
         </nav>
-        <div class="cerrarSesion">
+        <div class="cerrarSesionSuperior">
             <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
         </div>
-    </aside>
+    </header>
 
-    <!-- Contenido principal -->
     <main class="contenidoPrincipal">
         <div class="encabezadoPagina">
             <h1>Gestion de Agricultores</h1>
@@ -37,7 +35,6 @@
 
         <div class="cuerpoContenido">
 
-            <!-- Filtros y boton agregar -->
             <div class="barraFiltros">
                 <input type="text" id="buscarAgricultor" placeholder="Buscar por nombre, correo o municipio..." style="width: 280px;">
                 <select id="filtroEstado">
@@ -48,8 +45,6 @@
                 <button class="btn btnVerde" onclick="abrirModalAgregar()">+ Agregar Agricultor</button>
             </div>
 
-            <!-- Tabla de agricultores -->
-            <!-- Fuente: JOIN Vendedor, Persona, Usuario, Telefono, TipoTelefono, Direccion -->
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
                     <h2>Lista de Agricultores</h2>
@@ -83,7 +78,6 @@
 
 </div>
 
-<!-- Modal agregar / editar agricultor -->
 <div class="fondoModal" id="modalAgricultor">
     <div class="cajaModal grande">
         <div class="encabezadoModal">
@@ -94,7 +88,6 @@
             <form id="formularioAgricultor">
                 <input type="hidden" id="idAgricultor">
 
-                <!-- Persona.nombre y Persona.apellido -->
                 <div class="filaFormulario">
                     <div class="grupoFormulario">
                         <label for="nombre">Nombre</label>
@@ -108,14 +101,12 @@
                     </div>
                 </div>
 
-                <!-- Usuario.correo -->
                 <div class="grupoFormulario">
                     <label for="correo">Correo electronico</label>
                     <input type="email" id="correo" placeholder="correo@ejemplo.com">
                     <div id="errorCorreo" class="mensajeError"></div>
                 </div>
 
-                <!-- Telefono.numero + TipoTelefono.nombre -->
                 <div class="filaFormulario">
                     <div class="grupoFormulario">
                         <label for="telefono">Numero de telefono</label>
@@ -133,7 +124,6 @@
                     </div>
                 </div>
 
-                <!-- Direccion.municipio + Direccion.ciudad -->
                 <div class="filaFormulario">
                     <div class="grupoFormulario">
                         <label for="municipio">Municipio</label>
@@ -146,14 +136,12 @@
                     </div>
                 </div>
 
-                <!-- Vendedor.descripcion -->
                 <div class="grupoFormulario">
                     <label for="descripcion">Descripcion del agricultor</label>
                     <textarea id="descripcion" placeholder="Que produce, zona de cultivo..."></textarea>
                     <div id="errorDescripcion" class="mensajeError"></div>
                 </div>
 
-                <!-- Usuario.contrasena + Vendedor.verificado -->
                 <div class="filaFormulario">
                     <div class="grupoFormulario" id="grupoContrasena">
                         <label for="contrasena">Contraseña inicial</label>
@@ -177,7 +165,6 @@
     </div>
 </div>
 
-<!-- Modal ver detalles -->
 <div class="fondoModal" id="modalDetalles">
     <div class="cajaModal grande">
         <div class="encabezadoModal">

@@ -10,25 +10,23 @@
 
 <div class="contenedor">
 
-    <!-- Barra lateral -->
-    <aside class="barraLateral">
+    <header class="barraSuperior">
         <div class="logo">
             <h2>AgroMisantla</h2>
             <p>Panel Admin</p>
         </div>
-        <nav>
+        <nav class="navSuperior">
             <a href="principal.html">Inicio</a>
             <a href="agricultores.html">Agricultores</a>
             <a href="publicaciones.html">Publicaciones</a>
             <a href="reportes.html" class="activo">Reportes</a>
             <a href="categorias.html">Categorias</a>
         </nav>
-        <div class="cerrarSesion">
+        <div class="cerrarSesionSuperior">
             <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
         </div>
-    </aside>
+    </header>
 
-    <!-- Contenido principal -->
     <main class="contenidoPrincipal">
         <div class="encabezadoPagina">
             <h1>Reportes de Vendedores</h1>
@@ -37,10 +35,8 @@
 
         <div class="cuerpoContenido">
 
-            <!-- Filtros -->
             <div class="barraFiltros">
                 <input type="text" id="buscarReporte" placeholder="Buscar por agricultor, cliente o motivo..." style="width: 290px;">
-                <!-- EstadoReporte.nombre segun tabla EstadoReporte -->
                 <select id="filtroEstadoReporte">
                     <option value="">Todos los estados</option>
                     <option value="pendiente">Pendiente</option>
@@ -50,8 +46,6 @@
                 </select>
             </div>
 
-            <!-- Tabla de reportes -->
-            <!-- Fuente: ReporteVendedor JOIN EstadoReporte JOIN Vendedor JOIN Persona -->
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
                     <h2>Lista de Reportes</h2>
@@ -83,7 +77,6 @@
 
 </div>
 
-<!-- Modal detalles del reporte -->
 <div class="fondoModal" id="modalDetallesReporte">
     <div class="cajaModal grande">
         <div class="encabezadoModal">

@@ -10,34 +10,31 @@
 
 <div class="contenedor">
 
-    <!-- Barra lateral -->
-    <aside class="barraLateral">
+    <header class="barraSuperior">
         <div class="logo">
             <h2>AgroMisantla</h2>
             <p>Panel Admin</p>
         </div>
-        <nav>
+        <nav class="navSuperior">
             <a href="principal.html" class="activo">Inicio</a>
             <a href="agricultores.html">Agricultores</a>
             <a href="publicaciones.html">Publicaciones</a>
             <a href="reportes.html">Reportes</a>
             <a href="categorias.html">Categorias</a>
         </nav>
-        <div class="cerrarSesion">
+        <div class="cerrarSesionSuperior">
             <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
         </div>
-    </aside>
+    </header>
 
-    <!-- Contenido principal -->
     <main class="contenidoPrincipal">
         <div class="encabezadoPagina">
-            <h1>Dashboard</h1>
+            <h1>Resumen</h1>
             <div class="infoAdmin" id="infoAdmin"></div>
         </div>
 
         <div class="cuerpoContenido">
 
-            <!-- Tarjetas de estadisticas -->
             <div class="tarjetasEstadisticas">
                 <div class="tarjeta">
                     <div class="numeroTarjeta" id="totalAgricultores">0</div>
@@ -57,7 +54,6 @@
                 </div>
             </div>
 
-            <!-- Agricultores recientes -->
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
                     <h2>Agricultores registrados recientemente</h2>
@@ -81,7 +77,6 @@
                 </table>
             </div>
 
-            <!-- Reportes pendientes -->
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
                     <h2>Reportes pendientes</h2>
