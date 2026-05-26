@@ -10,25 +10,23 @@
 
 <div class="contenedor">
 
-    <!-- Barra lateral -->
-    <aside class="barraLateral">
+    <header class="barraSuperior">
         <div class="logo">
             <h2>AgroMisantla</h2>
             <p>Panel Admin</p>
         </div>
-        <nav>
+        <nav class="navSuperior">
             <a href="principal.html">Inicio</a>
             <a href="agricultores.html">Agricultores</a>
             <a href="publicaciones.html">Publicaciones</a>
             <a href="reportes.html">Reportes</a>
             <a href="categorias.html" class="activo">Categorias</a>
         </nav>
-        <div class="cerrarSesion">
+        <div class="cerrarSesionSuperior">
             <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
         </div>
-    </aside>
+    </header>
 
-    <!-- Contenido principal -->
     <main class="contenidoPrincipal">
         <div class="encabezadoPagina">
             <h1>Gestion de Categorias</h1>
@@ -37,14 +35,11 @@
 
         <div class="cuerpoContenido">
 
-            <!-- Filtro y boton agregar -->
             <div class="barraFiltros">
                 <input type="text" id="buscarCategoria" placeholder="Buscar categoria..." style="width: 250px;">
                 <button class="btn btnVerde" onclick="abrirModalAgregar()">+ Nueva Categoria</button>
             </div>
 
-            <!-- Tabla de categorias -->
-            <!-- Fuente: Categoria LEFT JOIN Producto (COUNT por categoria) -->
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
                     <h2>Lista de Categorias</h2>
@@ -74,7 +69,6 @@
 
 </div>
 
-<!-- Modal agregar / editar categoria -->
 <div class="fondoModal" id="modalCategoria">
     <div class="cajaModal">
         <div class="encabezadoModal">
@@ -85,14 +79,12 @@
             <form id="formularioCategoria">
                 <input type="hidden" id="idCategoria">
 
-                <!-- Categoria.nombre -->
                 <div class="grupoFormulario">
                     <label for="nombreCategoria">Nombre de la categoria</label>
                     <input type="text" id="nombreCategoria" placeholder="Ej: Frutas, Vegetales...">
                     <div id="errorNombreCategoria" class="mensajeError"></div>
                 </div>
 
-                <!-- Categoria.descripcion -->
                 <div class="grupoFormulario">
                     <label for="descripcionCategoria">Descripcion</label>
                     <textarea id="descripcionCategoria" placeholder="Descripcion de la categoria..."></textarea>
