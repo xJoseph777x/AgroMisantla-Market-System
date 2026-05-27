@@ -96,4 +96,42 @@ public class ReportesWebController : ControllerBase
             return StatusCode(500, new { mensaje = $"Error al crear reporte: {ex.Message}" });
         }
     }
+
+    // ================================================================
+    // GET /api/ReportesWeb/cliente/listar
+    // Listar reportes de clientes
+    // ================================================================
+    [HttpGet("cliente/listar")]
+    public async Task<IActionResult> ListarReportesCliente([FromQuery] string? buscar, [FromQuery] string? estado)
+    {
+        var lista = await _service.ListarReportesClienteAsync(buscar, estado);
+        return Ok(lista);
+    }
+
+    // ================================================================
+    // GET /api/ReportesWeb/cliente/{id}
+    // Obtener detalle de reporte de cliente
+    // ================================================================
+    [HttpGet("cliente/{id}")]
+    public async Task<IActionResult> ObtenerReporteClientePorId(int id)
+    {
+        var detalle = await _service.ObtenerReporteClientePorIdAsync(id);
+        if (detalle == null) return NotFound(new { mensaje = "Reporte de cliente no encontrado" });
+        return Ok(detalle);
+    }
+
+    // ================================================================
+    // PATCH /api/ReportesWeb/cliente/{id}/estado
+    // Cambiar estado de reporte de cliente
+    // ================================================================
+    [HttpPatch("cliente/{id}/estado")]
+    public async Task<IActionResult> CambiarEstadoReporteCliente(int id, [FromBody] CambiarEstadoReporteWeb request)
+    {
+        if (string.IsNullOrWhiteSpace(request.NuevoEstado))
+            return BadRequest(new { mensaje = "El nuevo estado es obligatorio" });
+
+        var (exito, mensaje) = await _service.CambiarEstadoReporteClienteAsync(id, request.NuevoEstado);
+        if (!exito) return BadRequest(new { mensaje });
+        return Ok(new { mensaje });
+    }
 }
