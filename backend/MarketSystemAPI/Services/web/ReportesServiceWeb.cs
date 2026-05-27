@@ -215,5 +215,103 @@ public class ReportesServiceWeb
             return (false, $"Error: {ex.Message}", null);
         }
     }
+    // ================================================================
+    // LISTAR reportes de clientes (para web)
+    // ================================================================
+    public async Task<List<ReporteClienteListadoWeb>> ListarReportesClienteAsync(string? buscar, string? estado)
+    {
+        var query = _db.ReportesCliente
+            .Include(r => r.ClienteReportado)
+                .ThenInclude(c => c!.Persona)
+            .Include(r => r.UsuarioReportante)
+                .ThenInclude(u => u!.Persona)
+            .Include(r => r.EstadoReporte)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(estado))
+            query = query.Where(r => r.EstadoReporte!.Nombre == estado);
+
+        var reportes = await query
+            .OrderByDescending(r => r.FechaReporte)
+            .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            buscar = buscar.ToLower();
+            reportes = reportes.Where(r =>
+                (r.ClienteReportado!.Persona!.Nombre.ToLower().Contains(buscar) ||
+                 r.ClienteReportado.Persona.Apellido.ToLower().Contains(buscar)) ||
+                (r.UsuarioReportante!.Persona!.Nombre.ToLower().Contains(buscar) ||
+                 r.UsuarioReportante.Persona.Apellido.ToLower().Contains(buscar)) ||
+                r.Motivo.ToLower().Contains(buscar)
+            ).ToList();
+        }
+
+        return reportes.Select(r => new ReporteClienteListadoWeb
+        {
+            IdReporte = r.IdReporte,
+            ClienteReportado = $"{r.ClienteReportado!.Persona!.Nombre} {r.ClienteReportado.Persona.Apellido}",
+            ReportadoPor = $"{r.UsuarioReportante!.Persona!.Nombre} {r.UsuarioReportante.Persona.Apellido}",
+            Motivo = r.Motivo,
+            FechaReporte = r.FechaReporte,
+            Estado = r.EstadoReporte!.Nombre
+        }).ToList();
+    }
+
+    // ================================================================
+    // OBTENER detalle de reporte de cliente por ID
+    // ================================================================
+    public async Task<ReporteClienteDetalleWeb?> ObtenerReporteClientePorIdAsync(int idReporte)
+    {
+        var r = await _db.ReportesCliente
+            .Include(r => r.ClienteReportado)
+                .ThenInclude(c => c!.Persona)
+            .Include(r => r.UsuarioReportante)
+                .ThenInclude(u => u!.Persona)
+            .Include(r => r.EstadoReporte)
+            .FirstOrDefaultAsync(r => r.IdReporte == idReporte);
+
+        if (r == null) return null;
+
+        return new ReporteClienteDetalleWeb
+        {
+            IdReporte = r.IdReporte,
+            ClienteReportado = $"{r.ClienteReportado!.Persona!.Nombre} {r.ClienteReportado.Persona.Apellido}",
+            IdClienteReportado = r.ClienteId,
+            ReportadoPor = $"{r.UsuarioReportante!.Persona!.Nombre} {r.UsuarioReportante.Persona.Apellido}",
+            Motivo = r.Motivo,
+            Descripcion = r.Descripcion,
+            FechaReporte = r.FechaReporte,
+            FechaResolucion = r.FechaResolucion,
+            Estado = r.EstadoReporte!.Nombre,
+            IdEstado = r.EstadoId
+        };
+    }
+
+    // ================================================================
+    // CAMBIAR ESTADO de reporte de cliente
+    // ================================================================
+    public async Task<(bool exito, string mensaje)> CambiarEstadoReporteClienteAsync(int idReporte, string nuevoEstado)
+    {
+        var estadosValidos = new[] { "pendiente", "en_revision", "resuelto", "rechazado" };
+        if (!estadosValidos.Contains(nuevoEstado))
+            return (false, "Estado no válido");
+
+        var estadoEntidad = await _db.EstadosReporte
+            .FirstOrDefaultAsync(e => e.Nombre == nuevoEstado);
+        if (estadoEntidad == null)
+            return (false, "Estado no encontrado en la base de datos");
+
+        var reporte = await _db.ReportesCliente.FindAsync(idReporte);
+        if (reporte == null) return (false, "Reporte no encontrado");
+
+        reporte.EstadoId = estadoEntidad.IdEstado;
+
+        if (nuevoEstado == "resuelto" || nuevoEstado == "rechazado")
+            reporte.FechaResolucion = DateTime.Now;
+
+        await _db.SaveChangesAsync();
+        return (true, $"Reporte cambiado a '{nuevoEstado}'");
+    }
 
 }
