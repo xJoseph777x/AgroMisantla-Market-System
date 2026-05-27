@@ -4,6 +4,7 @@ import '../models/product_models.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../models/product_models.dart';
+import '../models/categoria_model.dart';
 
 class ProductService {
   final ApiClient _apiClient;
@@ -289,4 +290,98 @@ class ProductService {
     }
   }
 
+  /// Obtener todas las categorías desde el backend
+  Future<List<Categoria>> getCategorias() async {
+    try {
+      print('📦 Obteniendo categorías...');
+      final response = await _apiClient.dio.get('/Producto/categorias');
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = response.data;
+        final categorias = data.map((json) => Categoria.fromJson(json)).toList();
+        print('✅ ${categorias.length} categorías obtenidas');
+        return categorias;
+      }
+      print('❌ Error ${response.statusCode} al obtener categorías');
+      return [];
+    } on DioException catch (e) {
+      print('❌ DioException al obtener categorías: ${e.message}');
+      return [];
+    } catch (e) {
+      print('❌ Error inesperado: $e');
+      return [];
+    }
+  }
+
+  /// Obtener productos de un vendedor específico
+  Future<List<Producto>> getProductsBySeller(int vendedorId) async {
+    try {
+      print('📦 Obteniendo productos del vendedor $vendedorId...');
+      final response = await _apiClient.dio.get('/Producto/vendedor/$vendedorId');
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = response.data;
+        final productos = data.map((json) => Producto.fromJson(json)).toList();
+        print('✅ ${productos.length} productos encontrados');
+        return productos;
+      }
+
+      if (response.statusCode == 404) {
+        print('ℹ️ No hay productos para este vendedor');
+        return [];
+      }
+
+      print('❌ Error ${response.statusCode} al obtener productos del vendedor');
+      return [];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        print('ℹ️ No hay productos para este vendedor');
+        return [];
+      }
+      print('❌ DioException: ${e.message}');
+      return [];
+    } catch (e) {
+      print('❌ Error inesperado: $e');
+      return [];
+    }
+  }
+
+  /// Actualizar un producto existente
+  Future<(bool success, String message)> updateProduct(
+      int productoId,
+      int vendedorId,
+      Map<String, dynamic> requestData,
+      ) async {
+    try {
+      print('📤 Actualizando producto $productoId...');
+
+      final response = await _apiClient.dio.put(
+        '/Producto/$productoId?vendedorId=$vendedorId',
+        data: requestData,
+      );
+
+      print('📊 Status: ${response.statusCode}');
+      print('📄 Body: ${response.data}');
+
+      if (response.statusCode == 200) {
+        final mensaje = response.data['mensaje'] as String? ?? 'Producto actualizado';
+        print('✅ $mensaje');
+        return (true, mensaje);
+      } else {
+        print('❌ Error ${response.statusCode}');
+        final mensaje = response.data['mensaje'] as String? ?? 'Error al actualizar producto';
+        return (false, mensaje);
+      }
+    } on DioException catch (e) {
+      print('❌ DioException: ${e.message}');
+      String mensaje = 'Error al actualizar';
+      if (e.response?.data != null) {
+        mensaje = e.response?.data['mensaje'] ?? e.message ?? 'Error al actualizar';
+      }
+      return (false, mensaje);
+    } catch (e) {
+      print('❌ Exception: $e');
+      return (false, e.toString());
+    }
+  }
 }

@@ -303,4 +303,98 @@ public class ProductoService
             return (false, $"Error al eliminar: {ex.Message}");
         }
     }
+
+    public async Task<List<CategoriaDTO>> ObtenerCategoriasAsync()
+    {
+        return await _db.Categorias
+            .Select(c => new CategoriaDTO
+            {
+                IdCategoria = c.IdCategoria,
+                Nombre = c.Nombre
+            })
+            .ToListAsync();
+    }
+
+    public async Task<List<ProductoMovilDTO>> ObtenerPorVendedorAsync(int vendedorId)
+    {
+        return await _db.Productos
+            .Include(p => p.Categoria)
+            .Include(p => p.Vendedor)
+                .ThenInclude(v => v.Persona)
+            .Include(p => p.Imagenes)
+            .Where(p => p.VendedorId == vendedorId)
+            .Select(p => new ProductoMovilDTO
+            {
+                IdProducto = p.IdProducto,
+                Nombre = p.Nombre,
+                Descripcion = p.Descripcion,
+                Precio = p.Precio,
+                Existencias = p.Existencias,
+                Activo = p.Activo,
+                CategoriaNombre = p.Categoria!.Nombre,
+                VendedorId = p.Vendedor!.IdVendedor,
+                VendedorNombre = $"{p.Vendedor!.Persona!.Nombre} {p.Vendedor.Persona.Apellido}",
+                Imagenes = p.Imagenes
+                    .OrderBy(i => i.Orden)
+                    .Select(i => new ImagenMovilDTO
+                    {
+                        IdImagen = i.IdImagen,
+                        Url = i.Url,
+                        Orden = i.Orden,
+                        Principal = i.Principal
+                    })
+                    .ToList()
+            })
+            .ToListAsync();
+    }
+
+    public async Task<(bool exito, string mensaje)> ActualizarProductoAsync(
+        int productoId,
+        int vendedorId,
+        ActualizarProductoDTO request)
+    {
+        try
+        {
+            var producto = await _db.Productos
+                .Include(p => p.Imagenes)
+                .FirstOrDefaultAsync(p => p.IdProducto == productoId);
+
+            if (producto == null)
+                return (false, "Producto no encontrado");
+
+            if (producto.VendedorId != vendedorId)
+                return (false, "No puedes editar un producto que no es tuyo");
+
+            producto.Nombre = request.Nombre;
+            producto.Descripcion = request.Descripcion;
+            producto.Precio = (decimal)request.Precio;
+            producto.Existencias = request.Existencias;
+            producto.CategoriaId = request.CategoriaId;
+
+            if (!string.IsNullOrWhiteSpace(request.Activo))
+                producto.Activo = request.Activo;
+
+            if (request.Imagenes != null && request.Imagenes.Any())
+            {
+                _db.Imagenes.RemoveRange(producto.Imagenes);
+
+                var nuevasImagenes = request.Imagenes.Select(img => new Imagen
+                {
+                    ProductId = producto.IdProducto,
+                    Url = img.Url,
+                    Orden = img.Orden,
+                    Principal = img.Principal
+                }).ToList();
+
+                _db.Imagenes.AddRange(nuevasImagenes);
+            }
+
+            await _db.SaveChangesAsync();
+            return (true, "Producto actualizado exitosamente");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Error al actualizar: {ex.Message}");
+        }
+    }
 }

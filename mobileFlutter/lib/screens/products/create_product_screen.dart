@@ -3,9 +3,12 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../models/product_models.dart';
+import '../../models/categoria_model.dart';
 
 class CreateProductScreen extends StatefulWidget {
-  const CreateProductScreen({Key? key}) : super(key: key);
+  final Producto? productoToEdit; // Si no es null, estamos en modo edición
+
+  const CreateProductScreen({Key? key, this.productoToEdit}) : super(key: key);
 
   @override
   State<CreateProductScreen> createState() => _CreateProductScreenState();
@@ -20,10 +23,63 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
   final _urlImagenController = TextEditingController();
   final _ordenController = TextEditingController();
 
-  String? _categoriaSeleccionada;
+  Categoria? _categoriaSeleccionada;
   List<CrearImagenRequest> _imagenes = [];
   bool _esPrincipal = false;
   bool _isLoading = false;
+  bool _isEditing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _isEditing = widget.productoToEdit != null;
+
+    // Cargar categorías si no están cargadas
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final productProvider = Provider.of<ProductProvider>(context, listen: false);
+      if (productProvider.categorias.isEmpty) {
+        productProvider.loadCategorias();
+      }
+    });
+
+    // Si es modo edición, cargar los datos del producto
+    if (_isEditing) {
+      _cargarDatosProducto();
+    }
+  }
+
+  void _cargarDatosProducto() {
+    final producto = widget.productoToEdit!;
+
+    _nombreController.text = producto.nombre;
+    _descripcionController.text = producto.descripcion ?? '';
+    _precioController.text = producto.precio.toString();
+    _existenciasController.text = producto.existencias.toString();
+
+    // Convertir las imágenes existentes a CrearImagenRequest
+    _imagenes = producto.imagenes.map((img) {
+      return CrearImagenRequest(
+        url: img.url,
+        orden: img.orden,
+        principal: img.principal,
+      );
+    }).toList();
+
+    // La categoría se seleccionará después de que se carguen las categorías
+    // Por ahora guardamos el nombre para buscarla después
+    Future.delayed(const Duration(milliseconds: 500), () {
+      final productProvider = Provider.of<ProductProvider>(context, listen: false);
+      final categoria = productProvider.categorias.firstWhere(
+            (c) => c.nombre == producto.categoriaNombre,
+        orElse: () => Categoria(idCategoria: 0, nombre: producto.categoriaNombre),
+      );
+      if (categoria.idCategoria != 0) {
+        setState(() {
+          _categoriaSeleccionada = categoria;
+        });
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -36,7 +92,7 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
     super.dispose();
   }
 
-  Future<void> _crearProducto() async {
+  Future<void> _guardarProducto() async {
     if (!_formKey.currentState!.validate()) return;
     if (_categoriaSeleccionada == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -50,24 +106,50 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final productProvider = Provider.of<ProductProvider>(context, listen: false);
 
-    // Obtener el ID de la categoría
-    final categoriaId = Categorias.lista.indexOf(_categoriaSeleccionada!) + 1;
-
-    final request = CrearProductoRequest(
-      nombre: _nombreController.text.trim(),
-      descripcion: _descripcionController.text.trim().isEmpty
+    final requestData = {
+      'nombre': _nombreController.text.trim(),
+      'descripcion': _descripcionController.text.trim().isEmpty
           ? null
           : _descripcionController.text.trim(),
-      precio: double.parse(_precioController.text),
-      existencias: int.parse(_existenciasController.text),
-      categoriaId: categoriaId,
-      imagenes: _imagenes,
-    );
+      'precio': double.parse(_precioController.text),
+      'existencias': int.parse(_existenciasController.text),
+      'categoriaId': _categoriaSeleccionada!.idCategoria,
+      'activo': _isEditing ? widget.productoToEdit!.activo : 'disponible',
+      'imagenes': _imagenes.map((i) => i.toJson()).toList(),
+    };
 
-    final (exito, mensaje, datos) = await productProvider.productService.crearProducto(
-      authProvider.userId!,
-      request,
-    );
+    bool exito = false;
+    String mensaje = '';
+
+    if (_isEditing) {
+      // Modo edición
+      final result = await productProvider.productService.updateProduct(
+        widget.productoToEdit!.idProducto,
+        authProvider.userId!,
+        requestData,
+      );
+      exito = result.$1;
+      mensaje = result.$2;
+    } else {
+      // Modo creación
+      final request = CrearProductoRequest(
+        nombre: _nombreController.text.trim(),
+        descripcion: _descripcionController.text.trim().isEmpty
+            ? null
+            : _descripcionController.text.trim(),
+        precio: double.parse(_precioController.text),
+        existencias: int.parse(_existenciasController.text),
+        categoriaId: _categoriaSeleccionada!.idCategoria,
+        imagenes: _imagenes,
+      );
+
+      final result = await productProvider.productService.crearProducto(
+        authProvider.userId!,
+        request,
+      );
+      exito = result.$1;
+      mensaje = result.$2;
+    }
 
     setState(() => _isLoading = false);
 
@@ -75,10 +157,16 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
       if (exito) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ ${datos?.nombre} creado exitosamente'),
+            content: Text(_isEditing ? '✅ Producto actualizado' : '✅ Producto creado'),
             backgroundColor: Colors.green,
           ),
         );
+
+        // Recargar productos del vendedor si estamos en la pantalla de mis productos
+        if (authProvider.userRole == 2) {
+          await productProvider.refreshMisProductos(authProvider.userId!);
+        }
+
         Navigator.pop(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -122,9 +210,14 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final productProvider = Provider.of<ProductProvider>(context);
+    final categorias = productProvider.categorias;
+    final isLoadingCategorias = productProvider.isLoadingCategorias;
+    final categoriasError = productProvider.categoriasError;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Publicar Producto'),
+        title: Text(_isEditing ? 'Editar Producto' : 'Publicar Producto'),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -163,29 +256,49 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Categoría
-              DropdownButtonFormField<String>(
-                value: _categoriaSeleccionada,
-                decoration: const InputDecoration(
-                  labelText: 'Categoría *',
-                  border: OutlineInputBorder(),
+              // Categoría (dinámica)
+              if (isLoadingCategorias)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (categoriasError != null)
+                Column(
+                  children: [
+                    Text(
+                      categoriasError!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                    const SizedBox(height: 8),
+                    ElevatedButton(
+                      onPressed: () => productProvider.loadCategorias(),
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                )
+              else
+                DropdownButtonFormField<Categoria>(
+                  value: _categoriaSeleccionada,
+                  decoration: const InputDecoration(
+                    labelText: 'Categoría *',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: categorias
+                      .map((cat) => DropdownMenuItem(
+                    value: cat,
+                    child: Text(cat.nombre),
+                  ))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() => _categoriaSeleccionada = value);
+                  },
+                  validator: (value) {
+                    if (value == null) {
+                      return 'Selecciona una categoría';
+                    }
+                    return null;
+                  },
                 ),
-                items: Categorias.lista
-                    .map((cat) => DropdownMenuItem(
-                  value: cat,
-                  child: Text(cat),
-                ))
-                    .toList(),
-                onChanged: (value) {
-                  setState(() => _categoriaSeleccionada = value);
-                },
-                validator: (value) {
-                  if (value == null) {
-                    return 'Selecciona una categoría';
-                  }
-                  return null;
-                },
-              ),
               const SizedBox(height: 16),
 
               // Precio
@@ -321,16 +434,16 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
 
               const SizedBox(height: 24),
 
-              // Botón crear
+              // Botón guardar
               ElevatedButton(
-                onPressed: _isLoading ? null : _crearProducto,
+                onPressed: _isLoading ? null : _guardarProducto,
                 child: _isLoading
                     ? const SizedBox(
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-                    : const Text('Publicar Producto'),
+                    : Text(_isEditing ? 'Actualizar Producto' : 'Publicar Producto'),
               ),
             ],
           ),

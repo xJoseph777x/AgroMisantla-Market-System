@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/product_service.dart';
 import '../models/product_models.dart';
+import '../models/categoria_model.dart';
 
 class ProductProvider extends ChangeNotifier {
   final ProductService productService;
@@ -39,8 +40,21 @@ class ProductProvider extends ChangeNotifier {
   Map<String, List<Producto>> _productosPorCategoria = {};
   Map<String, List<Producto>> get productosPorCategoria => _productosPorCategoria;
 
-  // Categorías disponibles
-  List<String> get categorias => Categorias.lista;
+  // Categorías dinámicas
+  List<Categoria> _categorias = [];
+  List<Categoria> get categorias => _categorias;
+  bool _isLoadingCategorias = false;
+  bool get isLoadingCategorias => _isLoadingCategorias;
+  String? _categoriasError;
+  String? get categoriasError => _categoriasError;
+
+  // Productos del vendedor (para "Mis Productos")
+  List<Producto> _misProductos = [];
+  List<Producto> get misProductos => _misProductos;
+  bool _isLoadingMisProductos = false;
+  bool get isLoadingMisProductos => _isLoadingMisProductos;
+  String? _misProductosError;
+  String? get misProductosError => _misProductosError;
 
   // ============================================================
   // Métodos de carga de datos
@@ -81,8 +95,16 @@ class ProductProvider extends ChangeNotifier {
 
   /// Cargar todas las categorías rápidas para el home
   Future<void> loadAllCategoriasRapidas() async {
-    for (final categoria in categorias.take(4)) {
-      await loadProductosRecientesPorCategoria(categoria);
+    // Esperar a que las categorías estén cargadas
+    if (_categorias.isEmpty) {
+      await loadCategorias();
+    }
+
+    // Tomar las primeras 4 categorías
+    final primerasCategorias = _categorias.take(4).toList();
+
+    for (final categoria in primerasCategorias) {
+      await loadProductosRecientesPorCategoria(categoria.nombre);
     }
   }
 
@@ -245,5 +267,70 @@ class ProductProvider extends ChangeNotifier {
   void _setLoading(bool value) {
     _isLoading = value;
     notifyListeners();
+  }
+  /// Cargar categorías desde el backend
+  Future<void> loadCategorias() async {
+    _isLoadingCategorias = true;
+    _categoriasError = null;
+    notifyListeners();
+
+    try {
+      final categorias = await productService.getCategorias();
+      _categorias = categorias;
+
+      if (categorias.isEmpty) {
+        _categoriasError = 'No hay categorías disponibles';
+      }
+
+      print('✅ Provider: ${_categorias.length} categorías cargadas');
+    } catch (e) {
+      _categoriasError = 'Error al cargar categorías: $e';
+      print('❌ Provider error: $_categoriasError');
+    } finally {
+      _isLoadingCategorias = false;
+      notifyListeners();
+    }
+  }
+
+  /// Cargar productos del vendedor actual
+  Future<void> loadMisProductos(int vendedorId) async {
+    _isLoadingMisProductos = true;
+    _misProductosError = null;
+    notifyListeners();
+
+    try {
+      final productos = await productService.getProductsBySeller(vendedorId);
+      _misProductos = productos;
+      print('✅ Provider: ${_misProductos.length} productos del vendedor cargados');
+    } catch (e) {
+      _misProductosError = 'Error al cargar tus productos: $e';
+      print('❌ Provider error: $_misProductosError');
+    } finally {
+      _isLoadingMisProductos = false;
+      notifyListeners();
+    }
+  }
+
+  /// Actualizar un producto (refresh después de editar/eliminar)
+  Future<void> refreshMisProductos(int vendedorId) async {
+    await loadMisProductos(vendedorId);
+  }
+
+  /// Obtener nombre de categoría por ID
+  String getCategoriaNombreById(int id) {
+    final categoria = _categorias.firstWhere(
+          (c) => c.idCategoria == id,
+      orElse: () => Categoria(idCategoria: 0, nombre: 'Sin categoría'),
+    );
+    return categoria.nombre;
+  }
+
+  /// Obtener ID de categoría por nombre
+  int getCategoriaIdByNombre(String nombre) {
+    final categoria = _categorias.firstWhere(
+          (c) => c.nombre == nombre,
+      orElse: () => Categoria(idCategoria: 1, nombre: nombre),
+    );
+    return categoria.idCategoria;
   }
 }

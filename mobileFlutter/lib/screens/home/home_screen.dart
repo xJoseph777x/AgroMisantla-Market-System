@@ -3,11 +3,10 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../models/product_models.dart';
+import '../../models/categoria_model.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/category_chip.dart';
 import '../../widgets/search_bar.dart';
-import '../../widgets/loading_widget.dart';
-import '../../widgets/empty_state.dart';
 import '../products/products_screen.dart';
 import '../product_detail/product_detail_screen.dart';
 
@@ -20,7 +19,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
-  String _selectedCategory = '';
 
   @override
   void initState() {
@@ -28,8 +26,20 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadInitialData();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadInitialData() async {
     final productProvider = Provider.of<ProductProvider>(context, listen: false);
+
+    // Cargar categorías primero si es necesario
+    if (productProvider.categorias.isEmpty) {
+      await productProvider.loadCategorias();
+    }
+
     await productProvider.loadProductosDestacados();
     await productProvider.loadAllCategoriasRapidas();
   }
@@ -47,11 +57,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _onCategoryTap(String category) {
+  void _onCategoryTap(Categoria category) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ProductsScreen(initialCategory: category),
+        builder: (_) => ProductsScreen(initialCategory: category.nombre),
       ),
     );
   }
@@ -67,6 +77,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _goToProfile() {
+    // Navegar directamente a la pantalla de perfil
+    Navigator.pushNamed(context, '/profile');
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
@@ -79,16 +94,13 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.person_outline),
-            onPressed: () {
-              // TODO: Navegar a perfil
-            },
+            onPressed: _goToProfile,
+            tooltip: 'Mi Perfil',
           ),
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () async {
-          await _loadInitialData();
-        },
+        onRefresh: _loadInitialData,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 16),
@@ -110,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Que bueno verte de nuevo',
+                      'Qué bueno verte de nuevo',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey[600],
@@ -141,22 +153,49 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      height: 40,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: productProvider.categorias.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final category = productProvider.categorias[index];
-                          return CategoryChip(
-                            category: category,
-                            isSelected: _selectedCategory == category,
-                            onTap: () => _onCategoryTap(category),
-                          );
-                        },
+
+                    // Estado de carga de categorías
+                    if (productProvider.isLoadingCategorias)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (productProvider.categoriasError != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Text(
+                                productProvider.categoriasError!,
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed: () => productProvider.loadCategorias(),
+                                child: const Text('Reintentar'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      SizedBox(
+                        height: 40,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: productProvider.categorias.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (context, index) {
+                            final category = productProvider.categorias[index];
+                            return CategoryChip(
+                              category: category.nombre,
+                              isSelected: false,
+                              onTap: () => _onCategoryTap(category),
+                            );
+                          },
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -192,6 +231,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
+
+                    // Lista de productos destacados
                     productProvider.productosDestacados.isEmpty
                         ? const Padding(
                       padding: EdgeInsets.symmetric(vertical: 32),
@@ -206,7 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
-                        mainAxisExtent: 170,
+                        childAspectRatio: 0.75,
                       ),
                       itemCount: productProvider.productosDestacados.length,
                       itemBuilder: (context, index) {
@@ -223,55 +264,56 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
 
               // Productos por categoría (accesos rápidos)
-              ...productProvider.categorias.take(4).map((category) {
-                final productos = productProvider.getProductosDeCategoria(category);
-                if (productos.isEmpty) return const SizedBox.shrink();
+              if (!productProvider.isLoadingCategorias && productProvider.categoriasError == null)
+                ...productProvider.categorias.take(4).map((category) {
+                  final productos = productProvider.getProductosDeCategoria(category.nombre);
+                  if (productos.isEmpty) return const SizedBox.shrink();
 
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            category,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => _onCategoryTap(category),
-                            child: const Text('Ver más'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 170,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: productos.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (context, index) {
-                            final producto = productos[index];
-                            return SizedBox(
-                              width: 130,
-                              child: ProductCard(
-                                producto: producto,
-                                onTap: () => _onProductTap(producto),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              category.nombre,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
                               ),
-                            );
-                          },
+                            ),
+                            TextButton(
+                              onPressed: () => _onCategoryTap(category),
+                              child: const Text('Ver más'),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
-                );
-              }),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 180,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: productos.length,
+                            separatorBuilder: (_, __) => const SizedBox(width: 12),
+                            itemBuilder: (context, index) {
+                              final producto = productos[index];
+                              return SizedBox(
+                                width: 140,
+                                child: ProductCard(
+                                  producto: producto,
+                                  onTap: () => _onProductTap(producto),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  );
+                }),
             ],
           ),
         ),

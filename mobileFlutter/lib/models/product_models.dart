@@ -96,6 +96,8 @@ class Producto {
 
   // Verificar si el producto está disponible (activo = "disponible" y existencias > 0)
   bool get isDisponible => activo == "disponible" && existencias > 0;
+  // Cambiar texto según disponibilidad
+  String get disponibilidadTexto => isDisponible ? "Disponible" : "Agotado";
 
   // Formatear precio en moneda
   String get precioFormateado => '\$${precio.toStringAsFixed(2)}';
@@ -146,19 +148,6 @@ class ProductoFiltros {
   }
 }
 
-// Lista de categorías predefinidas
-class Categorias {
-  static const List<String> lista = [
-    'Frutas',
-    'Vegetales',
-    'Granos',
-    'Lacteos',
-    'Hierbas',
-  ];
-
-  // Obtener las primeras 4 categorías para el home
-  static List<String> get primeras4 => lista.take(4).toList();
-}
 
 // Modelo para crear producto
 class CrearProductoRequest {
