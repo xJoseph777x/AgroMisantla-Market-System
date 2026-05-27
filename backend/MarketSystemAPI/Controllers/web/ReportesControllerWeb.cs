@@ -1,4 +1,4 @@
-using MarketSystemAPI.DTOs.Reportes;
+﻿using MarketSystemAPI.DTOs.Reportes;
 using MarketSystemAPI.DTOs.Web;
 using MarketSystemAPI.Services.Web;
 using Microsoft.AspNetCore.Authorization;
@@ -16,6 +16,9 @@ public class ReportesWebController : ControllerBase
     {
         _service = service;
     }
+
+
+
 
     // GET /api/ReportesWeb?buscar=&estado=
     [HttpGet]
@@ -53,7 +56,7 @@ public class ReportesWebController : ControllerBase
             return BadRequest(new { mensaje = "El motivo del reporte es obligatorio" });
 
         if (request.IdVendedorReportado <= 0 || request.IdUsuarioReportante <= 0)
-            return BadRequest(new { mensaje = "IDs de usuario inv�lidos" });
+            return BadRequest(new { mensaje = "IDs de usuario inválidos" });
 
         var (exito, mensaje, datos) = await _service.CrearReporteAsync(request);
 
@@ -61,5 +64,36 @@ public class ReportesWebController : ControllerBase
             return BadRequest(new { mensaje });
 
         return StatusCode(201, new { mensaje, datos });
+    }
+
+    // ================================================================
+    // POST /api/ReportesWeb/cliente
+    // Crear reporte de VENDEDOR a CLIENTE
+    // ================================================================
+    [HttpPost("cliente")]
+    public async Task<ActionResult<ReporteCreadoDTO>> CrearReporteCliente([FromBody] CrearReporteClienteDTO request)
+    {
+        try
+        {
+            if (request.ClienteId <= 0)  // ← CORREGIDO
+                return BadRequest(new { mensaje = "ID de cliente inválido" });
+
+            if (request.ReportadoPorId <= 0)  // ← CORREGIDO
+                return BadRequest(new { mensaje = "ID de usuario reportante inválido" });
+
+            if (string.IsNullOrWhiteSpace(request.Motivo))
+                return BadRequest(new { mensaje = "El motivo es obligatorio" });
+
+            var (exito, mensaje, datos) = await _service.CrearReporteClienteAsync(request);
+
+            if (!exito)
+                return BadRequest(new { mensaje });
+
+            return Ok(new { mensaje, datos });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { mensaje = $"Error al crear reporte: {ex.Message}" });
+        }
     }
 }

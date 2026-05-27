@@ -24,12 +24,14 @@ public class AppDbContext : DbContext
     public DbSet<TipoTelefono> TiposTelefono { get; set; }
     public DbSet<Direccion> Direcciones { get; set; }
     public DbSet<Mensaje> Mensajes { get; set; }
+    public DbSet<ReporteCliente> ReportesCliente { get; set; }
 
     // ================================================================
     // TABLAS SOLO WEB
     // ================================================================
     public DbSet<EstadoReporte> EstadosReporte { get; set; }
     public DbSet<ReporteVendedor> ReportesVendedor { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

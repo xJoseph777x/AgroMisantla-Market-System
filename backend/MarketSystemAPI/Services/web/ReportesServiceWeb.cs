@@ -1,4 +1,4 @@
-using MarketSystemAPI.Data;
+﻿using MarketSystemAPI.Data;
 using MarketSystemAPI.DTOs.Reportes;
 using MarketSystemAPI.DTOs.Web;
 using MarketSystemAPI.Models;
@@ -95,7 +95,7 @@ public class ReportesServiceWeb
         var reporte = await _db.ReportesVendedor.FindAsync(idReporte);
         if (reporte == null) return (false, "Reporte no encontrado");
 
-        reporte.IdEstado = estadoEntidad.IdEstadoReporte;
+        reporte.IdEstado = estadoEntidad.IdEstado;
 
         if (nuevoEstado == "resuelto" || nuevoEstado == "rechazado")
             reporte.FechaResolucion = DateTime.Now;
@@ -129,7 +129,7 @@ public class ReportesServiceWeb
             .FirstOrDefaultAsync(e => e.Nombre == "pendiente");
 
         if (estadoPendiente == null)
-            return (false, "No se encontr� el estado pendiente", null);
+            return (false, "No se encontró el estado pendiente", null);
 
         // Crear reporte
         var reporte = new ReporteVendedor
@@ -138,7 +138,7 @@ public class ReportesServiceWeb
             IdUsuarioReportante = request.IdUsuarioReportante,
             Motivo = request.Motivo,
             Descripcion = request.Descripcion,
-            IdEstado = estadoPendiente.IdEstadoReporte,
+            IdEstado = estadoPendiente.IdEstado,
             FechaReporte = DateTime.Now
         };
 
@@ -151,4 +151,69 @@ public class ReportesServiceWeb
             Mensaje = "Reporte creado exitosamente"
         });
     }
+
+    // ================================================================
+    // POST - Crear reporte de VENDEDOR a CLIENTE
+    // ================================================================
+    public async Task<(bool exito, string mensaje, ReporteCreadoDTO? datos)> CrearReporteClienteAsync(CrearReporteClienteDTO request)
+    {
+        try
+        {
+            // Validar que el cliente exista
+            var cliente = await _db.Clientes.FindAsync(request.ClienteId);
+            if (cliente == null)
+                return (false, "El cliente reportado no existe", null);
+
+            // Validar que el usuario exista
+            var usuario = await _db.Usuarios.FindAsync(request.ReportadoPorId);
+            if (usuario == null)
+                return (false, "El usuario reportante no existe", null);
+
+            // Validar que el usuario sea vendedor (rolId = 2)
+            var persona = await _db.Personas.FindAsync(usuario.IdPersona);
+            if (persona == null || persona.RolId != 2)
+                return (false, "Solo los vendedores pueden reportar a clientes", null);
+
+            // Validar motivo
+            if (string.IsNullOrWhiteSpace(request.Motivo))
+                return (false, "El motivo es obligatorio", null);
+
+            // Obtener estado por defecto (pendiente)
+            var estadoPendiente = await _db.EstadosReporte
+                .FirstOrDefaultAsync(e => e.Nombre == "pendiente");
+
+            if (estadoPendiente == null)
+                return (false, "No se encontró el estado pendiente", null);
+
+            // Crear reporte
+            var reporte = new ReporteCliente
+            {
+                ClienteId = request.ClienteId,
+                ReportadoPorId = request.ReportadoPorId,
+                Motivo = request.Motivo,
+                Descripcion = request.Descripcion ?? string.Empty,
+                EstadoId = estadoPendiente.IdEstado,  // ← CORREGIDO: IdEstado, no IdEstadoReporte
+                FechaReporte = DateTime.Now
+            };
+
+            _db.ReportesCliente.Add(reporte);
+            await _db.SaveChangesAsync();
+
+            return (true, "Reporte creado exitosamente", new ReporteCreadoDTO
+            {
+                IdReporte = reporte.IdReporte,
+                Mensaje = "Reporte creado exitosamente"
+            });
+        }
+        catch (DbUpdateException ex)
+        {
+            var innerMessage = ex.InnerException?.Message ?? ex.Message;
+            return (false, $"Error de BD: {innerMessage}", null);
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Error: {ex.Message}", null);
+        }
+    }
+
 }

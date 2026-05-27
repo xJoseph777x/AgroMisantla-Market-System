@@ -197,4 +197,84 @@ public class ProductoController : ControllerBase
         }
     }
 
+    // ================================================================
+    // GET /api/Producto/categorias
+    // Obtener todas las categorías disponibles
+    // ================================================================
+    [HttpGet("categorias")]
+    public async Task<ActionResult<List<CategoriaDTO>>> GetCategorias()
+    {
+        try
+        {
+            var categorias = await _service.ObtenerCategoriasAsync();
+
+            if (categorias.Count == 0)
+                return NotFound(new { mensaje = "No hay categorías disponibles" });
+
+            return Ok(categorias);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { mensaje = $"Error al obtener categorías: {ex.Message}" });
+        }
+    }
+
+    // ================================================================
+    // GET /api/Producto/vendedor/{vendedorId}
+    // Obtener todos los productos de un vendedor específico
+    // ================================================================
+    [HttpGet("vendedor/{vendedorId}")]
+    public async Task<ActionResult<List<ProductoMovilDTO>>> GetByVendedor(int vendedorId)
+    {
+        try
+        {
+            if (vendedorId <= 0)
+                return BadRequest(new { mensaje = "ID de vendedor inválido" });
+
+            var productos = await _service.ObtenerPorVendedorAsync(vendedorId);
+
+            if (productos.Count == 0)
+                return NotFound(new { mensaje = "No tienes productos publicados aún" });
+
+            return Ok(productos);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { mensaje = $"Error al obtener productos del vendedor: {ex.Message}" });
+        }
+    }
+
+    // ================================================================
+    // PUT /api/Producto/{productoId}?vendedorId={vendedorId}
+    // Actualizar un producto (solo el vendedor propietario)
+    // ================================================================
+    [HttpPut("{productoId}")]
+    public async Task<ActionResult> ActualizarProducto(
+        int productoId,
+        [FromQuery] int vendedorId,
+        [FromBody] ActualizarProductoDTO request)
+    {
+        try
+        {
+            if (productoId <= 0 || vendedorId <= 0)
+                return BadRequest(new { mensaje = "IDs inválidos" });
+
+            if (string.IsNullOrWhiteSpace(request.Nombre))
+                return BadRequest(new { mensaje = "El nombre del producto es obligatorio" });
+
+            if (request.Precio <= 0)
+                return BadRequest(new { mensaje = "El precio debe ser mayor a 0" });
+
+            var (exito, mensaje) = await _service.ActualizarProductoAsync(productoId, vendedorId, request);
+
+            if (!exito)
+                return BadRequest(new { mensaje });
+
+            return Ok(new { mensaje });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { mensaje = $"Error al actualizar producto: {ex.Message}" });
+        }
+    }
 }

@@ -126,6 +126,9 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   late int _currentIndex;
 
+  static _MainScreenState? _instance;
+  static _MainScreenState? get state => _instance;
+
   final List<Widget> _screens = [
     const HomeScreen(),
     const ProductsScreen(),
@@ -143,7 +146,21 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    _instance = this;
     _currentIndex = widget.initialIndex;
+  }
+
+  @override
+  void dispose() {
+    _instance = null;
+    super.dispose();
+  }
+
+  // Método público para cambiar de pestaña desde otros widgets
+  void changeIndex(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
   }
 
   @override

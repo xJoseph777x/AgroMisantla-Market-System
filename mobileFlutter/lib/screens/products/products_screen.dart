@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/product_provider.dart';
 import '../../models/product_models.dart';
+import '../../models/categoria_model.dart';
 import '../../widgets/product_detail_card.dart';
 import '../../widgets/search_bar.dart';
 import '../../widgets/category_chip.dart';
@@ -26,7 +27,7 @@ class ProductsScreen extends StatefulWidget {
 
 class _ProductsScreenState extends State<ProductsScreen> {
   final TextEditingController _searchController = TextEditingController();
-  String _selectedCategory = '';
+  Categoria? _selectedCategory;
   bool _showFilters = false;
 
   // Filtros de ubicación
@@ -52,11 +53,25 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Future<void> _initializeScreen() async {
     final productProvider = Provider.of<ProductProvider>(context, listen: false);
 
+    // Cargar categorías primero si es necesario
+    if (productProvider.categorias.isEmpty) {
+      await productProvider.loadCategorias();
+    }
+
     if (widget.initialSearch != null && widget.initialSearch!.isNotEmpty) {
       _searchController.text = widget.initialSearch!;
       await productProvider.searchProducts(widget.initialSearch!);
     } else if (widget.initialCategory != null && widget.initialCategory!.isNotEmpty) {
-      _selectedCategory = widget.initialCategory!;
+      // Buscar la categoría por nombre
+      final categoriaEncontrada = productProvider.categorias.firstWhere(
+            (c) => c.nombre == widget.initialCategory,
+        orElse: () => Categoria(idCategoria: 0, nombre: widget.initialCategory!),
+      );
+      if (categoriaEncontrada.idCategoria != 0) {
+        setState(() {
+          _selectedCategory = categoriaEncontrada;
+        });
+      }
       await productProvider.filterByCategory(widget.initialCategory!);
     } else {
       await productProvider.loadAllProducts();
@@ -68,8 +83,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final productProvider = Provider.of<ProductProvider>(context, listen: false);
 
     if (query.isEmpty) {
-      if (_selectedCategory.isNotEmpty) {
-        await productProvider.filterByCategory(_selectedCategory);
+      if (_selectedCategory != null) {
+        await productProvider.filterByCategory(_selectedCategory!.nombre);
       } else {
         await productProvider.loadAllProducts();
       }
@@ -78,21 +93,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
     }
   }
 
-  void _onCategoryTap(String category) async {
+  void _onCategoryTap(Categoria category) async {
     setState(() {
       _selectedCategory = category;
       _searchController.clear();
     });
 
     final productProvider = Provider.of<ProductProvider>(context, listen: false);
-    await productProvider.filterByCategory(category);
+    await productProvider.filterByCategory(category.nombre);
 
     setState(() {});
   }
 
   void _clearCategoryFilter() async {
     setState(() {
-      _selectedCategory = '';
+      _selectedCategory = null;
       _searchController.clear();
     });
 
@@ -127,7 +142,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _searchController.clear();
 
     setState(() {
-      _selectedCategory = '';
+      _selectedCategory = null;
     });
 
     final productProvider = Provider.of<ProductProvider>(context, listen: false);
@@ -162,7 +177,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
               tooltip: 'Limpiar filtros',
             ),
           if (authProvider.userRole == 2) // rol 2 = vendedor
-          // Botón para crear producto (solo vendedores)
             IconButton(
               icon: const Icon(Icons.add),
               tooltip: 'Publicar producto',
@@ -259,23 +273,48 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ),
 
           // Categorías horizontales
-          SizedBox(
-            height: 50,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: productProvider.categorias.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final category = productProvider.categorias[index];
-                return CategoryChip(
-                  category: category,
-                  isSelected: _selectedCategory == category,
-                  onTap: () => _onCategoryTap(category),
-                );
-              },
+          if (productProvider.isLoadingCategorias)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (productProvider.categoriasError != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: Column(
+                  children: [
+                    Text(
+                      productProvider.categoriasError!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => productProvider.loadCategorias(),
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            SizedBox(
+              height: 50,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: productProvider.categorias.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final category = productProvider.categorias[index];
+                  return CategoryChip(
+                    category: category.nombre,
+                    isSelected: _selectedCategory?.idCategoria == category.idCategoria,
+                    onTap: () => _onCategoryTap(category),
+                  );
+                },
+              ),
             ),
-          ),
 
           // Indicador de filtros activos
           if (productProvider.hasActiveFilters)
@@ -349,7 +388,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
           producto: producto,
           onTap: () => _onProductTap(producto),
           onContactTap: () {
-            // TODO: Navegar a chat con el vendedor
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('Contactando a ${producto.vendedorNombre}'),
