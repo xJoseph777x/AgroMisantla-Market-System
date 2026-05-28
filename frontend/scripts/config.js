@@ -70,14 +70,6 @@ function verificarSesion() {
     return JSON.parse(sesion);
 }
 
-// Mostrar nombre del admin en el encabezado
-function mostrarInfoAdmin() {
-    var sesion = verificarSesion();
-    if (!sesion) return;
-    var el = document.getElementById('infoAdmin');
-    if (el) el.textContent = 'Bienvenido, ' + sesion.nombre;
-}
-
 // Cerrar sesion
 function cerrarSesion() {
     if (confirm('¿Desea cerrar la sesion?')) {

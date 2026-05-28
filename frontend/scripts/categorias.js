@@ -1,8 +1,6 @@
 // categorias.js - Gestion de categorias conectado a la API
 // Endpoints: GET/POST/PUT/PATCH/DELETE /api/CategoriasWeb
 
-mostrarInfoAdmin();
-
 var todasCategorias = [];
 
 // ----------------------------------------------------------------

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Principal</title>
+    <title>Principal - AgroMisantla Admin</title>
     <link rel="stylesheet" href="../estilos/estilos.css">
 </head>
 <body>
@@ -13,13 +13,13 @@
     <header class="barraSuperior">
         <div class="logo">
             <h2>AgroMisantla</h2>
-            <p>Panel Admin</p>
         </div>
         <nav class="navSuperior">
             <a href="principal.html" class="activo">Inicio</a>
             <a href="agricultores.html">Agricultores</a>
             <a href="publicaciones.html">Publicaciones</a>
-            <a href="reportes.html">Reportes</a>
+            <a href="reportes.html">Reportes Vendedor</a>
+            <a href="reportesCliente.html">Reportes Cliente</a>
             <a href="categorias.html">Categorias</a>
         </nav>
         <div class="cerrarSesionSuperior">
@@ -28,11 +28,6 @@
     </header>
 
     <main class="contenidoPrincipal">
-        <div class="encabezadoPagina">
-            <h1>Resumen</h1>
-            <div class="infoAdmin" id="infoAdmin"></div>
-        </div>
-
         <div class="cuerpoContenido">
 
             <div class="tarjetasEstadisticas">
@@ -46,7 +41,11 @@
                 </div>
                 <div class="tarjeta">
                     <div class="numeroTarjeta" id="totalReportes">0</div>
-                    <div class="etiquetaTarjeta">Reportes pendientes</div>
+                    <div class="etiquetaTarjeta">Reportes vs Vendedores</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="numeroTarjeta" id="totalReportesCliente">0</div>
+                    <div class="etiquetaTarjeta">Reportes vs Clientes</div>
                 </div>
                 <div class="tarjeta">
                     <div class="numeroTarjeta" id="totalCategorias">0</div>
@@ -79,7 +78,7 @@
 
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
-                    <h2>Reportes pendientes</h2>
+                    <h2>Reportes pendientes contra vendedores</h2>
                     <a href="reportes.html" class="btn btnNaranja">Ver todos</a>
                 </div>
                 <table class="tabla">
@@ -92,6 +91,28 @@
                         </tr>
                     </thead>
                     <tbody id="tablaReportesPendientes">
+                        <tr>
+                            <td colspan="4" class="mensajeVacio">Cargando datos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Reportes pendientes contra clientes</h2>
+                    <a href="reportesCliente.html" class="btn btnNaranja">Ver todos</a>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Cliente reportado</th>
+                            <th>Motivo</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaReportesClientePendientes">
                         <tr>
                             <td colspan="4" class="mensajeVacio">Cargando datos...</td>
                         </tr>
