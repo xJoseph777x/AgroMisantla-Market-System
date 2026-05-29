@@ -1,6 +1,6 @@
 // login.js - Autenticacion del admin contra la API real
 
-var API_BASE = 'http://localhost:5284/api';
+var API_BASE = 'https://marketsystem-api.azurewebsites.net/api';
 
 // Si ya hay sesion activa ir directo al dashboard
 var sesionActiva = sessionStorage.getItem('adminSesion');

@@ -1,8 +1,6 @@
 // publicaciones.js - Gestion de publicaciones conectado a la API
 // Endpoints: GET/PATCH /api/PublicacionesWeb
 
-mostrarInfoAdmin();
-
 var paginaActual = 1;
 var publicacionesFiltradas = [];
 var ITEMS_POR_PAGINA = 10;

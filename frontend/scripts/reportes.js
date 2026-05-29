@@ -1,8 +1,6 @@
 // reportes.js - Gestion de reportes conectado a la API
 // Endpoints: GET/PATCH /api/ReportesWeb
 
-mostrarInfoAdmin();
-
 var paginaActual = 1;
 var reportesFiltrados = [];
 var ITEMS_POR_PAGINA = 10;
