@@ -4,15 +4,15 @@ import '../providers/auth_provider.dart';
 import '../providers/chat_provider.dart';
 
 class ReportDialog extends StatefulWidget {
-  final int vendedorId;
-  final String vendedorNombre;
-  final bool esVendedor; // Nuevo parámetro
+  final int vendedorId;        // ID del otro usuario (vendedor o cliente)
+  final String vendedorNombre; // Nombre del otro usuario
+  final bool esVendedor;       // true = el otro es vendedor, false = el otro es cliente
 
   const ReportDialog({
     Key? key,
     required this.vendedorId,
     required this.vendedorNombre,
-    this.esVendedor = false, // Por defecto no es vendedor
+    this.esVendedor = false,
   }) : super(key: key);
 
   @override
@@ -32,16 +32,6 @@ class _ReportDialogState extends State<ReportDialog> {
   }
 
   Future<void> _enviarReporte() async {
-    if (!widget.esVendedor) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Solo puedes reportar a vendedores'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
     if (_motivoController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('El motivo es obligatorio')),
@@ -53,19 +43,35 @@ class _ReportDialogState extends State<ReportDialog> {
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+    final motivo = _motivoController.text;
+    final descripcion = _descripcionController.text.isEmpty
+        ? null
+        : _descripcionController.text;
 
-    final exito = await chatProvider.chatService.crearReporte(
-      widget.vendedorId,
-      authProvider.userId!,
-      _motivoController.text,
-      _descripcionController.text.isEmpty ? null : _descripcionController.text,
-    );
+    bool exito;
+
+    if (widget.esVendedor) {
+      // Cliente reporta a vendedor — endpoint existente
+      exito = await chatProvider.chatService.crearReporte(
+        widget.vendedorId,
+        authProvider.userId!,
+        motivo,
+        descripcion,
+      );
+    } else {
+      // Vendedor reporta a cliente — endpoint nuevo
+      exito = await chatProvider.chatService.crearReporteCliente(
+        widget.vendedorId,   // clienteId
+        authProvider.userId!, // reportadoPorId (el vendedor logueado)
+        motivo,
+        descripcion,
+      );
+    }
 
     setState(() => _isLoading = false);
 
     if (mounted) {
       Navigator.pop(context);
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -79,20 +85,6 @@ class _ReportDialogState extends State<ReportDialog> {
 
   @override
   Widget build(BuildContext context) {
-    // Si no es vendedor, mostrar mensaje
-    if (!widget.esVendedor) {
-      return AlertDialog(
-        title: const Text('No puedes reportar'),
-        content: Text('${widget.vendedorNombre} no es vendedor'),
-        actions: [
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cerrar'),
-          ),
-        ],
-      );
-    }
-
     return AlertDialog(
       title: const Text('Reportar usuario'),
       content: SingleChildScrollView(

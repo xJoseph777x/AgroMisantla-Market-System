@@ -59,13 +59,13 @@ class AuthProvider extends ChangeNotifier {
       // Guardar en storage
       await authService.saveUserId(loginResponse.idUsuario);
 
-      print('✅ Login exitoso');
-      print('👤 userId guardado en memory: $_userId');
-      print('💾 userId guardado en storage: ${loginResponse.idUsuario}');
+      print(' Login exitoso');
+      print(' userId guardado en memory: $_userId');
+      print(' userId guardado en storage: ${loginResponse.idUsuario}');
 
       // Verificar que se guardó
       final verify = await authService.getUserId();
-      print('🔍 Verificación - userId en storage: $verify');
+      print(' Verificación - userId en storage: $verify');
 
       notifyListeners();
       return true;
@@ -91,15 +91,15 @@ class AuthProvider extends ChangeNotifier {
 
     if (result['success']) {
       // Hacer login automático después de registro
-      print('📝 Registro exitoso, haciendo login automático...');
+      print(' Registro exitoso, haciendo login automático...');
       final loginSuccess = await login(correo, contrasena);
 
       if (loginSuccess) {
-        print('✅ Login automático completado después de registro');
+        print(' Login automático completado después de registro');
         return true;
       } else {
         _errorMessage = 'Error al hacer login automático';
-        print('❌ Error en login automático: $_errorMessage');
+        print(' Error en login automático: $_errorMessage');
         notifyListeners();
         return false;
       }
@@ -126,7 +126,7 @@ class AuthProvider extends ChangeNotifier {
     _isCheckingAuth = true;
     notifyListeners();
 
-    print('🔍 Verificando estado de autenticación...');
+    print(' Verificando estado de autenticación...');
 
     // Esperar un poco para asegurar que el storage está listo
     await Future.delayed(const Duration(milliseconds: 500));
@@ -134,7 +134,7 @@ class AuthProvider extends ChangeNotifier {
     final isLogged = await authService.isLoggedIn();
 
     if (isLogged) {
-      print('✅ Usuario tiene sesión activa');
+      print(' Usuario tiene sesión activa');
 
       // Intentar 3 veces si falla la primera
       String? userIdStr;
@@ -151,7 +151,7 @@ class AuthProvider extends ChangeNotifier {
       final userData = await authService.getUserData();
       final token = await authService.getToken();
 
-      print('📋 Datos leídos del storage:');
+      print(' Datos leídos del storage:');
       print('   - nombre: ${userData['nombre']}');
       print('   - userIdStr: $userIdStr');
       print('   - token: ${token != null ? "Existe" : "null"}');
@@ -163,9 +163,9 @@ class AuthProvider extends ChangeNotifier {
       _userId = userIdStr != null ? int.tryParse(userIdStr) : null;
       _token = token;
 
-      print('👤 userId después de parse: $_userId');
+      print(' userId después de parse: $_userId');
     } else {
-      print('❌ No hay sesión activa');
+      print(' No hay sesión activa');
     }
 
     _isCheckingAuth = false;

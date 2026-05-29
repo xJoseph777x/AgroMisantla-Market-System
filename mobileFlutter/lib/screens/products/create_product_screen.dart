@@ -4,6 +4,9 @@ import '../../providers/auth_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../models/product_models.dart';
 import '../../models/categoria_model.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import '../../services/imagen_service.dart';
 
 class CreateProductScreen extends StatefulWidget {
   final Producto? productoToEdit; // Si no es null, estamos en modo edición
@@ -22,6 +25,9 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
   final _existenciasController = TextEditingController();
   final _urlImagenController = TextEditingController();
   final _ordenController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
+  final ImagenService _imagenService = ImagenService();
+  bool _isUploadingImage = false;
 
   Categoria? _categoriaSeleccionada;
   List<CrearImagenRequest> _imagenes = [];
@@ -176,6 +182,45 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
           ),
         );
       }
+    }
+  }
+
+  Future<void> _seleccionarImagen() async {
+    final XFile? imagen = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 1024,
+    );
+
+    if (imagen == null) return;
+
+    setState(() => _isUploadingImage = true);
+
+    final url = await _imagenService.subirImagen(File(imagen.path));
+
+    setState(() => _isUploadingImage = false);
+
+    if (url != null) {
+      setState(() {
+        _imagenes.add(CrearImagenRequest(
+          url: url,
+          orden: _imagenes.length + 1,
+          principal: _imagenes.isEmpty, // la primera es principal automáticamente
+        ));
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✅ Imagen subida correctamente'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('❌ Error al subir imagen'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -351,7 +396,37 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Campo para URL de imagen
+              // Botón para subir desde galería
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _isUploadingImage ? null : _seleccionarImagen,
+                  icon: _isUploadingImage
+                      ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                      : const Icon(Icons.photo_library),
+                  label: Text(_isUploadingImage ? 'Subiendo...' : 'Seleccionar de galería'),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Divisor
+              Row(
+                children: [
+                  Expanded(child: Divider(color: Colors.grey[300])),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text('o usa URL', style: TextStyle(color: Colors.grey[500], fontSize: 12)),
+                  ),
+                  Expanded(child: Divider(color: Colors.grey[300])),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Campo para URL de imagen (mantiene el existente)
               TextFormField(
                 controller: _urlImagenController,
                 decoration: const InputDecoration(
@@ -384,13 +459,12 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Botón agregar imagen
+              // Botón agregar imagen por URL
               ElevatedButton.icon(
                 onPressed: _agregarImagen,
-                icon: const Icon(Icons.image),
-                label: const Text('Agregar imagen'),
+                icon: const Icon(Icons.link),
+                label: const Text('Agregar por URL'),
               ),
-              const SizedBox(height: 12),
 
               // Lista de imágenes agregadas
               if (_imagenes.isNotEmpty)

@@ -64,19 +64,18 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 40),
+                const SizedBox(height: 1),
 
                 // Logo / Icono
-                Icon(
-                  Icons.storefront,
-                  size: 80,
-                  color: AppTheme.primaryColor,
+                Image.asset(
+                  'assets/images/logo.jpeg',
+                  height: 200,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 1),
 
                 // Nombre de la app
                 Text(
-                  'Market Message',
+                  'AgroMisantla777',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,

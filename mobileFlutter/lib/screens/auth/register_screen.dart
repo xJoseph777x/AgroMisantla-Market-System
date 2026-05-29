@@ -83,15 +83,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 1),
 
                 // Logo pequeño
-                Icon(
-                  Icons.person_add,
-                  size: 60,
-                  color: AppTheme.primaryColor,
+                Image.asset(
+                  'assets/images/logo.jpeg',
+                  height: 200
+                  ,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 1),
 
                 Text(
                   'Regístrate',

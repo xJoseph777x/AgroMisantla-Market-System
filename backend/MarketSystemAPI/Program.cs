@@ -72,6 +72,7 @@ builder.Services.AddScoped<MarketSystemAPI.Services.Web.AgricultoresServiceWeb>(
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.PublicacionesServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.ReportesServiceWeb>();
 builder.Services.AddScoped<MarketSystemAPI.Services.Web.CategoriasServiceWeb>();
+builder.Services.AddScoped<AzureStorageService>();
 
 // ================================================================
 // CORS
