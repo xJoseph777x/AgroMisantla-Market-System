@@ -1,12 +1,6 @@
-import 'package:flutter/foundation.dart';
-
 class AppConfig {
-  static String get apiBaseUrl =>
-      kIsWeb ? 'http://localhost:5284' : 'http://10.0.2.2:5284';
-
-  static String get imageBaseUrl =>
-      kIsWeb ? 'http://localhost:5284' : 'http://10.0.2.2:5284';
-
+  static String get apiBaseUrl => 'https://marketsystem-api.azurewebsites.net';
+  static String get imageBaseUrl => 'https://marketsystem-api.azurewebsites.net';
   static String get signalRHubUrl => '$apiBaseUrl/hub/mensajes';
 
   static String getImageUrl(String imagePath) {
