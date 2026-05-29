@@ -12,7 +12,7 @@ function cargarCategorias() {
 
     apiGet(ruta)
         .then(function(res) {
-            if (res.status === 401) { window.location.href = 'login.html'; return null; }
+            if (res.status === 401) { window.location.href = 'index.html'; return null; }
             return res.json();
         })
         .then(function(lista) {

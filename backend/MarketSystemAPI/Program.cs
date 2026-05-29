@@ -131,15 +131,12 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 // Configurar puertos
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 app.Urls.Clear();
-app.Urls.Add("http://localhost:5284");
-app.Urls.Add("http://0.0.0.0:5284");
+app.Urls.Add($"http://0.0.0.0:{port}");
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseStaticFiles();
 app.UseCors("AllowAll");
