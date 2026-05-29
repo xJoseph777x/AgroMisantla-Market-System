@@ -1,6 +1,6 @@
 // config.js - Configuracion global de la API
 // Cambiar la URL base si el servidor corre en otro puerto o host
-var API_BASE = 'http://localhost:5284/api';
+var API_BASE = 'https://marketsystem-api.azurewebsites.net/api';
 
 // Obtener token JWT guardado en sesion
 function obtenerToken() {
