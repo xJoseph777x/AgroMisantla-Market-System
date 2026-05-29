@@ -427,3 +427,30 @@ FROM Producto p
 LEFT JOIN Resenia r ON p.idProducto = r.productId
 GROUP BY p.nombre;
 GO
+
+-- Tabla para los reportes de VENEDORES a CLIENTES
+CREATE TABLE ReporteCliente (
+    idReporte       INT IDENTITY(1,1) PRIMARY KEY,
+    clienteId       INT NOT NULL,
+    reportadoPorId  INT NOT NULL,
+    motivo          VARCHAR(100) NOT NULL,
+    descripcion     VARCHAR(1000) NULL,
+    estadoId        INT NOT NULL DEFAULT 1,
+    fechaReporte    DATETIME NOT NULL DEFAULT GETDATE(),
+    fechaResolucion DATETIME NULL,
+    
+    CONSTRAINT FK_ReporteCliente_Cliente FOREIGN KEY (clienteId) 
+        REFERENCES Cliente(idCliente) ON DELETE CASCADE,
+    
+    CONSTRAINT FK_ReporteCliente_Usuario FOREIGN KEY (reportadoPorId) 
+        REFERENCES Usuario(idUsuario) ON DELETE NO ACTION,
+    
+    CONSTRAINT FK_ReporteCliente_Estado FOREIGN KEY (estadoId) 
+        REFERENCES EstadoReporte(idEstado)
+);
+GO
+
+CREATE INDEX IX_ReporteCliente_clienteId ON ReporteCliente(clienteId);
+CREATE INDEX IX_ReporteCliente_reportadoPorId ON ReporteCliente(reportadoPorId);
+CREATE INDEX IX_ReporteCliente_estadoId ON ReporteCliente(estadoId);
+GO

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes Cliente - AgroMisantla Admin</title>
+    <link rel="stylesheet" href="../estilos/estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+
+    <header class="barraSuperior">
+        <div class="logo">
+            <h2>AgroMisantla</h2>
+        </div>
+        <nav class="navSuperior">
+            <a href="principal.html">Inicio</a>
+            <a href="agricultores.html">Agricultores</a>
+            <a href="publicaciones.html">Publicaciones</a>
+            <a href="reportes.html">Reportes Vendedor</a>
+            <a href="reportesCliente.html" class="activo">Reportes Cliente</a>
+            <a href="categorias.html">Categorias</a>
+        </nav>
+        <div class="cerrarSesionSuperior">
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+        </div>
+    </header>
+
+    <main class="contenidoPrincipal">
+        <div class="cuerpoContenido">
+
+            <div class="barraFiltros">
+                <input type="text" id="buscarReporteCliente" placeholder="Buscar por cliente, vendedor o motivo..." style="width: 290px;">
+                <select id="filtroEstadoReporteCliente">
+                    <option value="">Todos los estados</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="en_revision">En revision</option>
+                    <option value="resuelto">Resuelto</option>
+                    <option value="rechazado">Rechazado</option>
+                </select>
+            </div>
+
+            <div class="seccionTabla">
+                <div class="encabezadoSeccion">
+                    <h2>Lista de Reportes contra Clientes</h2>
+                    <span id="contadorReportesCliente" style="font-size: 13px; color: #777;">0 reportes</span>
+                </div>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente reportado</th>
+                            <th>Reportado por (Vendedor)</th>
+                            <th>Motivo</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaReportesCliente">
+                        <tr>
+                            <td colspan="7" class="mensajeVacio">Cargando reportes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="paginacion" id="paginacion"></div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<div class="fondoModal" id="modalDetallesReporteCliente">
+    <div class="cajaModal grande">
+        <div class="encabezadoModal">
+            <h3>Detalles del Reporte a Cliente</h3>
+            <button class="btnCerrarModal" onclick="cerrarModalDetalles()">&#x2715;</button>
+        </div>
+        <div class="cuerpoModal" id="contenidoDetallesReporteCliente">
+        </div>
+        <div class="pieModal" id="accionesModalReporteCliente">
+        </div>
+    </div>
+</div>
+
+<script src="../scripts/config.js"></script>
+<script src="../scripts/reportesCliente.js"></script>
+
+</body>
+</html>

@@ -1,8 +1,6 @@
 // agricultores.js - Gestion de agricultores conectado a la API
 // Endpoints: GET/POST/PUT/PATCH/DELETE /api/AgricultoresWeb
 
-mostrarInfoAdmin();
-
 var paginaActual = 1;
 var agricultoresFiltrados = [];
 var ITEMS_POR_PAGINA = 10;
