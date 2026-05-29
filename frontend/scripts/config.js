@@ -64,7 +64,7 @@ function apiDelete(ruta) {
 function verificarSesion() {
     var sesion = sessionStorage.getItem('adminSesion');
     if (!sesion) {
-        window.location.href = 'login.html';
+        window.location.href = 'index.html';
         return null;
     }
     return JSON.parse(sesion);
@@ -82,6 +82,6 @@ function mostrarInfoAdmin() {
 function cerrarSesion() {
     if (confirm('¿Desea cerrar la sesion?')) {
         sessionStorage.removeItem('adminSesion');
-        window.location.href = 'login.html';
+        window.location.href = 'index.html';
     }
 }

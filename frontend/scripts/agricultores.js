@@ -19,7 +19,7 @@ function cargarAgricultores() {
     apiGet(ruta)
         .then(function(res) {
             if (res.status === 401) {
-                window.location.href = 'login.html';
+                window.location.href = 'index.html';
                 return null;
             }
             return res.json();
