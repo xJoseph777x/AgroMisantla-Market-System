@@ -125,10 +125,10 @@ class AuthService {
 
   Future<void> saveUserId(int userId) async {
     await _storage.write(key: 'user_id', value: userId.toString());
-    print('💾 userId guardado en storage: $userId');
+    print(' userId guardado en storage: $userId');
 
     // Verificar que se guardó
     final verify = await _storage.read(key: 'user_id');
-    print('✅ userId verificado en storage: $verify');
+    print(' userId verificado en storage: $verify');
   }
 }

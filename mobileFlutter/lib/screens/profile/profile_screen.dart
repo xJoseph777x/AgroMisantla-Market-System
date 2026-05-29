@@ -25,11 +25,14 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 50,
-                    backgroundColor: Colors.grey[300],
-                    child: const Icon(
-                      Icons.person,
-                      size: 50,
-                      color: Colors.grey,
+                    backgroundColor: Colors.green[700],
+                    child: Text(
+                      _getInitials(authProvider.userNombre, authProvider.userApellido),
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   Positioned(
@@ -39,12 +42,7 @@ class ProfileScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.blue,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: const IconButton(
-                        icon: Icon(Icons.camera_alt, size: 16),
-                        color: Colors.white,
-                        onPressed: null,
+                        border: Border.all(color: Color(0xFF2FA084), width: 5),
                       ),
                     ),
                   ),
@@ -217,5 +215,11 @@ class ProfileScreen extends StatelessWidget {
       default:
         return 'Desconocido';
     }
+  }
+
+  String _getInitials(String? nombre, String? apellido) {
+    final n = nombre?.isNotEmpty == true ? nombre![0].toUpperCase() : '';
+    final a = apellido?.isNotEmpty == true ? apellido![0].toUpperCase() : '';
+    return '$n$a';
   }
 }

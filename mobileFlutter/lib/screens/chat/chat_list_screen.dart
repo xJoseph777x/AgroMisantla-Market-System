@@ -199,7 +199,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           children: [
             CircleAvatar(
               radius: 28,
-              backgroundColor: Colors.grey[200],
+              backgroundColor: Color(0xFF2FA084),
               child: Text(
                 _getInitials(conversacion.otroUsuarioNombre),
                 style: const TextStyle(

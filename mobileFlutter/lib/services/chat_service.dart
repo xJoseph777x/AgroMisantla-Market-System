@@ -106,6 +106,39 @@ class ChatService {
     }
   }
 
+  Future<bool> crearReporteCliente(int clienteId, int reportadoPorId, String motivo, String? descripcion) async {
+    try {
+      print('📤 Creando reporte contra cliente $clienteId');
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/ReportesWeb/cliente'),
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'clienteId': clienteId,
+          'reportadoPorId': reportadoPorId,
+          'motivo': motivo,
+          'descripcion': descripcion,
+        }),
+      );
+
+      print('📊 Status: ${response.statusCode}');
+      print('📄 Body: ${response.body}');
+      print('🔍 clienteId: $clienteId, reportadoPorId: $reportadoPorId');
+      if (response.statusCode == 200) {
+        print('✅ Reporte de cliente creado exitosamente');
+        return true;
+      } else {
+        print('❌ Error: ${response.statusCode}');
+        return false;
+      }
+    } catch (e) {
+      print('❌ Exception: $e');
+      return false;
+    }
+  }
 
 
   // Obtener todas las conversaciones

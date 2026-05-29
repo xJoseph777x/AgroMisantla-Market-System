@@ -4,7 +4,7 @@ class AppTheme {
   static const Color primaryColor = Color(0xFF1F6F5F);
   static const Color secondaryColor = Color(0xFF2FA084);
   static const Color errorColor = Color(0xFF6FCF97);
-  static const Color backgroundColor = Color(0xFFEEEEEE);
+    static const Color backgroundColor = Color(0xFFEEEEEE);
 
   static ThemeData lightTheme = ThemeData(
     primaryColor: primaryColor,

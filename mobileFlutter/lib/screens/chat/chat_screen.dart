@@ -138,7 +138,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             if (chatProvider.chatService.isConnected)
               const Text(
-                'En línea',
+                'Tu estas en línea',
                 style: TextStyle(fontSize: 11, color: Colors.green),
               )
             else

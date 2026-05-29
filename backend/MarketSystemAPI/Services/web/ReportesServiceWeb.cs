@@ -159,8 +159,13 @@ public class ReportesServiceWeb
     {
         try
         {
-            // Validar que el cliente exista
-            var cliente = await _db.Clientes.FindAsync(request.ClienteId);
+            // Buscar cliente por idUsuario → idPersona → idCliente
+            var usuarioCliente = await _db.Usuarios.FindAsync(request.ClienteId);
+            if (usuarioCliente == null)
+                return (false, "El usuario cliente no existe", null);
+
+            var cliente = await _db.Clientes
+                .FirstOrDefaultAsync(c => c.IdPersona == usuarioCliente.IdPersona);
             if (cliente == null)
                 return (false, "El cliente reportado no existe", null);
 
@@ -188,7 +193,7 @@ public class ReportesServiceWeb
             // Crear reporte
             var reporte = new ReporteCliente
             {
-                ClienteId = request.ClienteId,
+                ClienteId = cliente.IdCliente,
                 ReportadoPorId = request.ReportadoPorId,
                 Motivo = request.Motivo,
                 Descripcion = request.Descripcion ?? string.Empty,

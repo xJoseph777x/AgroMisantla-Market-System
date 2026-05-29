@@ -1,9 +1,13 @@
-class AppConfig {
-  static const String apiBaseUrl = 'http://10.0.2.2:5284';
-  static const String imageBaseUrl = 'http://10.0.2.2:5284';
+import 'package:flutter/foundation.dart';
 
-  // URL correcta del Hub (debe coincidir con MapHub en Program.cs)
-  static const String signalRHubUrl = '$apiBaseUrl/hub/mensajes';
+class AppConfig {
+  static String get apiBaseUrl =>
+      kIsWeb ? 'http://localhost:5284' : 'http://10.0.2.2:5284';
+
+  static String get imageBaseUrl =>
+      kIsWeb ? 'http://localhost:5284' : 'http://10.0.2.2:5284';
+
+  static String get signalRHubUrl => '$apiBaseUrl/hub/mensajes';
 
   static String getImageUrl(String imagePath) {
     if (imagePath.startsWith('http')) {
