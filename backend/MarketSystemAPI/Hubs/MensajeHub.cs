@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using MarketSystemAPI.Extensions;
 using MarketSystemAPI.Data;
 using MarketSystemAPI.DTOs.Mensajes;
 using MarketSystemAPI.Models;
@@ -6,6 +8,7 @@ using MarketSystemAPI.Services;
 
 namespace MarketSystemAPI.Hubs;
 
+[Authorize]
 public class MensajeHub : Hub
 {
     private readonly MensajeService _mensajeService;
@@ -30,6 +33,10 @@ public class MensajeHub : Hub
     // Registrar usuario conectado
     public async Task RegistrarUsuario(int usuarioId)
     {
+        // Solo se puede registrar el propio usuario (según el JWT)
+        if (usuarioId != Context.User!.GetUserId())
+            throw new HubException("No autorizado");
+
         lock (UsuariosConectados)
         {
             if (UsuariosConectados.ContainsKey(usuarioId))
@@ -45,6 +52,9 @@ public class MensajeHub : Hub
     // Enviar mensaje en tiempo real
     public async Task EnviarMensaje(EnviarMensajeRequestDTO request)
     {
+        if (request.RemitenteId != Context.User!.GetUserId())
+            throw new HubException("No autorizado");
+
         // Usar el servicio existente para guardar en BD
         var (exito, mensaje, datos) = await _mensajeService.EnviarMensajeAsync(request);
 

@@ -1,7 +1,10 @@
-﻿using MarketSystemAPI.DTOs.Productos;
+﻿using MarketSystemAPI.Data;
+using MarketSystemAPI.DTOs.Productos;
+using MarketSystemAPI.Extensions;
 using MarketSystemAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace MarketSystemAPI.Controllers;
 
@@ -10,10 +13,23 @@ namespace MarketSystemAPI.Controllers;
 public class ProductoController : ControllerBase
 {
     private readonly ProductoService _service;
+    private readonly AppDbContext _db;
 
-    public ProductoController(ProductoService service)
+    public ProductoController(ProductoService service, AppDbContext db)
     {
         _service = service;
+        _db = db;
+    }
+
+    // Verifica que el vendedor pertenezca al usuario autenticado (según el JWT)
+    private async Task<bool> EsVendedorDelUsuarioAsync(int vendedorId)
+    {
+        var usuarioId = User.GetUserId();
+        if (usuarioId <= 0) return false;
+
+        return await _db.Vendedores.AnyAsync(v =>
+            v.IdVendedor == vendedorId &&
+            _db.Usuarios.Any(u => u.IdUsuario == usuarioId && u.IdPersona == v.IdPersona));
     }
 
     // ================================================================
@@ -140,6 +156,7 @@ public class ProductoController : ControllerBase
     // POST /api/Producto/{vendedorId}
     // Crear un nuevo producto (solo vendedores)
     // ================================================================
+    [Authorize]
     [HttpPost("{vendedorId}")]
     public async Task<ActionResult<ProductoCreadoDTO>> CrearProducto(
     int vendedorId,
@@ -159,6 +176,9 @@ public class ProductoController : ControllerBase
             if (vendedorId <= 0)
                 return BadRequest(new { mensaje = "ID de vendedor inválido" });
 
+            if (!await EsVendedorDelUsuarioAsync(vendedorId))
+                return Forbid();
+
             var (exito, mensaje, datos) = await _service.CrearProductoAsync(vendedorId, request);
 
             if (!exito)
@@ -176,6 +196,7 @@ public class ProductoController : ControllerBase
     // DELETE /api/Producto/{id}?vendedorId={vendedorId}
     // Eliminar un producto (solo el vendedor propietario)
     // ================================================================
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<ActionResult> EliminarProducto(int id, [FromQuery] int vendedorId)
     {
@@ -183,6 +204,9 @@ public class ProductoController : ControllerBase
         {
             if (id <= 0 || vendedorId <= 0)
                 return BadRequest(new { mensaje = "IDs inválidos" });
+
+            if (!await EsVendedorDelUsuarioAsync(vendedorId))
+                return Forbid();
 
             var (exito, mensaje) = await _service.EliminarProductoAsync(id, vendedorId);
 
@@ -248,6 +272,7 @@ public class ProductoController : ControllerBase
     // PUT /api/Producto/{productoId}?vendedorId={vendedorId}
     // Actualizar un producto (solo el vendedor propietario)
     // ================================================================
+    [Authorize]
     [HttpPut("{productoId}")]
     public async Task<ActionResult> ActualizarProducto(
         int productoId,
@@ -264,6 +289,9 @@ public class ProductoController : ControllerBase
 
             if (request.Precio <= 0)
                 return BadRequest(new { mensaje = "El precio debe ser mayor a 0" });
+
+            if (!await EsVendedorDelUsuarioAsync(vendedorId))
+                return Forbid();
 
             var (exito, mensaje) = await _service.ActualizarProductoAsync(productoId, vendedorId, request);
 

@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MarketSystemAPI.Extensions;
 using MarketSystemAPI.DTOs.Mensajes;
 using MarketSystemAPI.Services;
 
 namespace MarketSystemAPI.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class MensajeController : ControllerBase
 {
@@ -30,6 +33,9 @@ public class MensajeController : ControllerBase
             if (request.RemitenteId <= 0 || request.DestinatarioId <= 0)
                 return BadRequest(new { mensaje = "IDs de usuario inválidos" });
 
+            if (request.RemitenteId != User.GetUserId())
+                return Forbid();
+
             var (exito, mensaje, datos) = await _service.EnviarMensajeAsync(request);
 
             if (!exito)
@@ -54,6 +60,9 @@ public class MensajeController : ControllerBase
         {
             if (usuarioId <= 0)
                 return BadRequest(new { mensaje = "ID de usuario inválido" });
+
+            if (usuarioId != User.GetUserId())
+                return Forbid();
 
             var mensajes = await _service.ObtenerConversacionesAsync(usuarioId);
 
@@ -82,6 +91,9 @@ public class MensajeController : ControllerBase
 
             if (usuarioId == otroUsuarioId)
                 return BadRequest(new { mensaje = "No puedes obtener una conversación contigo mismo" });
+
+            if (usuarioId != User.GetUserId())
+                return Forbid();
 
             var mensajes = await _service.ObtenerConversacionConAsync(usuarioId, otroUsuarioId);
 
@@ -132,6 +144,9 @@ public class MensajeController : ControllerBase
         {
             if (usuarioId <= 0)
                 return BadRequest(new { mensaje = "ID de usuario inválido" });
+
+            if (usuarioId != User.GetUserId())
+                return Forbid();
 
             var mensajes = await _service.ObtenerNoLeidosAsync(usuarioId);
 
