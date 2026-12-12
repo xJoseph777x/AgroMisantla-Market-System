@@ -77,11 +77,31 @@ builder.Services.AddScoped<AzureStorageService>();
 // ================================================================
 // CORS
 // ================================================================
+// Orígenes extra se configuran en "Cors:AllowedOrigins" (en Azure: Cors__AllowedOrigins__0, __1, ...)
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+var esDesarrollo = builder.Environment.IsDevelopment();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
+        policy.SetIsOriginAllowed(origin =>
+              {
+                  if (allowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase))
+                      return true;
+
+                  if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                      return false;
+
+                  // Static Web App del proyecto (incluye entornos de preview)
+                  if (uri.Scheme == Uri.UriSchemeHttps
+                      && uri.Host.StartsWith("purple-glacier-0a94e500f", StringComparison.OrdinalIgnoreCase)
+                      && uri.Host.EndsWith(".azurestaticapps.net", StringComparison.OrdinalIgnoreCase))
+                      return true;
+
+                  // localhost solo en desarrollo
+                  return esDesarrollo && uri.Host == "localhost";
+              })
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials();
@@ -135,8 +155,12 @@ var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 app.Urls.Clear();
 app.Urls.Add($"http://0.0.0.0:{port}");
 
-app.UseSwagger();
-app.UseSwaggerUI();
+// Swagger solo en desarrollo
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.UseStaticFiles();
 app.UseCors("AllowAll");
