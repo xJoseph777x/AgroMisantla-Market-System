@@ -102,9 +102,9 @@ function verDetalle(idProducto) {
         .then(function(p) {
             var html = '';
             html += '<div class="grupoFormulario"><label>Nombre</label><p>' + p.nombre + '</p></div>';
-            html += '<div class="grupoFormulario"><label>Descripcion</label><p>' + (p.descripcion || 'Sin descripcion') + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Descripción</label><p>' + (p.descripcion || 'Sin descripción') + '</p></div>';
             html += '<div class="grupoFormulario"><label>Agricultor</label><p>' + p.agricultor + '</p></div>';
-            html += '<div class="grupoFormulario"><label>Categoria</label><p>' + p.categoria + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Categoría</label><p>' + p.categoria + '</p></div>';
             html += '<div class="grupoFormulario"><label>Precio</label><p>$' + p.precio.toFixed(2) + '</p></div>';
             html += '<div class="grupoFormulario"><label>Existencias</label><p>' + p.existencias + '</p></div>';
             html += '<div class="grupoFormulario"><label>Fecha publicacion</label><p>' + formatearFecha(p.fechaPublicacion) + '</p></div>';

@@ -100,9 +100,9 @@ function verDetalle(idVendedor) {
             var html = '';
             html += '<div class="grupoFormulario"><label>Nombre completo</label><p>' + a.nombre + ' ' + a.apellido + '</p></div>';
             html += '<div class="grupoFormulario"><label>Correo</label><p>' + a.correo + '</p></div>';
-            html += '<div class="grupoFormulario"><label>Telefono</label><p>' + (a.telefono || '-') + ' (' + (a.tipoTelefono || '-') + ')</p></div>';
-            html += '<div class="grupoFormulario"><label>Ubicacion</label><p>' + (a.municipio || '-') + (a.ciudad ? ', ' + a.ciudad : '') + '</p></div>';
-            html += '<div class="grupoFormulario"><label>Descripcion</label><p>' + (a.descripcion || 'Sin descripcion') + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Teléfono</label><p>' + (a.telefono || '-') + ' (' + (a.tipoTelefono || '-') + ')</p></div>';
+            html += '<div class="grupoFormulario"><label>Ubicación</label><p>' + (a.municipio || '-') + (a.ciudad ? ', ' + a.ciudad : '') + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Descripción</label><p>' + (a.descripcion || 'Sin descripción') + '</p></div>';
             html += '<div class="grupoFormulario"><label>Verificado</label><p>' + (a.verificado ? 'Si' : 'No') + '</p></div>';
             html += '<div class="grupoFormulario"><label>Fecha de registro</label><p>' + formatearFecha(a.fechaRegistro) + '</p></div>';
             html += '<div class="grupoFormulario"><label>Estado</label><p>' + (a.activo ? 'Activo' : 'Inactivo') + '</p></div>';

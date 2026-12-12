@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Categorias - AgroMisantla Admin</title>
+    <title>Categorías - AgroMisantla Admin</title>
     <link rel="stylesheet" href="../estilos/estilos.css">
 </head>
 <body>
@@ -20,10 +20,10 @@
             <a href="publicaciones.html">Publicaciones</a>
             <a href="reportes.html">Reportes Vendedor</a>
             <a href="reportesCliente.html">Reportes Cliente</a>
-            <a href="categorias.html" class="activo">Categorias</a>
+            <a href="categorias.html" class="activo">Categorías</a>
         </nav>
         <div class="cerrarSesionSuperior">
-            <a href="#" onclick="cerrarSesion()">Cerrar Sesion</a>
+            <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
         </div>
     </header>
 
@@ -32,12 +32,12 @@
 
             <div class="barraFiltros">
                 <input type="text" id="buscarCategoria" placeholder="Buscar categoria..." style="width: 250px;">
-                <button class="btn btnVerde" onclick="abrirModalAgregar()">+ Nueva Categoria</button>
+                <button class="btn btnVerde" onclick="abrirModalAgregar()">+ Nueva Categoría</button>
             </div>
 
             <div class="seccionTabla">
                 <div class="encabezadoSeccion">
-                    <h2>Lista de Categorias</h2>
+                    <h2>Lista de Categorías</h2>
                     <span id="contadorCategorias" style="font-size: 13px; color: #777;">0 categorias</span>
                 </div>
                 <table class="tabla">
@@ -45,7 +45,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Nombre</th>
-                            <th>Descripcion</th>
+                            <th>Descripción</th>
                             <th>Productos</th>
                             <th>Estado</th>
                             <th>Acciones</th>
@@ -67,7 +67,7 @@
 <div class="fondoModal" id="modalCategoria">
     <div class="cajaModal">
         <div class="encabezadoModal">
-            <h3 id="tituloModalCategoria">Nueva Categoria</h3>
+            <h3 id="tituloModalCategoria">Nueva Categoría</h3>
             <button class="btnCerrarModal" onclick="cerrarModal()">&#x2715;</button>
         </div>
         <div class="cuerpoModal">
@@ -81,8 +81,8 @@
                 </div>
 
                 <div class="grupoFormulario">
-                    <label for="descripcionCategoria">Descripcion</label>
-                    <textarea id="descripcionCategoria" placeholder="Descripcion de la categoria..."></textarea>
+                    <label for="descripcionCategoria">Descripción</label>
+                    <textarea id="descripcionCategoria" placeholder="Descripción de la categoría..."></textarea>
                     <div id="errorDescripcionCategoria" class="mensajeError"></div>
                 </div>
             </form>

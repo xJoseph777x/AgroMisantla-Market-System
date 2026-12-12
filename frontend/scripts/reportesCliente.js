@@ -97,7 +97,7 @@ function verDetalleReporteCliente(idReporte) {
             html += '<div class="grupoFormulario"><label>Cliente reportado</label><p>' + r.clienteReportado + '</p></div>';
             html += '<div class="grupoFormulario"><label>Reportado por (Vendedor)</label><p>' + r.reportadoPor + '</p></div>';
             html += '<div class="grupoFormulario"><label>Motivo</label><p>' + r.motivo + '</p></div>';
-            html += '<div class="grupoFormulario"><label>Descripcion</label><p>' + (r.descripcion || 'Sin descripcion adicional') + '</p></div>';
+            html += '<div class="grupoFormulario"><label>Descripción</label><p>' + (r.descripcion || 'Sin descripción adicional') + '</p></div>';
             html += '<div class="grupoFormulario"><label>Fecha del reporte</label><p>' + formatearFecha(r.fechaReporte) + '</p></div>';
             html += '<div class="grupoFormulario"><label>Estado</label><p><span class="etiquetaEstado ' + (r.estado || 'pendiente').replace('_','') + '">' + (r.estado || 'pendiente') + '</span></p></div>';
             if (r.fechaResolucion) {
@@ -107,7 +107,7 @@ function verDetalleReporteCliente(idReporte) {
 
             var acciones = '<button class="btn btnGris" onclick="cerrarModalDetalles()">Cerrar</button> ';
             if (r.estado === 'pendiente') {
-                acciones += '<button class="btn btnNaranja" onclick="cambiarEstadoReporteCliente(' + r.idReporte + ', \'en_revision\')">Poner en revision</button>';
+                acciones += '<button class="btn btnNaranja" onclick="cambiarEstadoReporteCliente(' + r.idReporte + ', \'en_revision\')">Poner en revisión</button>';
             }
             if (r.estado === 'en_revision') {
                 acciones += '<button class="btn btnVerde" onclick="cambiarEstadoReporteCliente(' + r.idReporte + ', \'resuelto\')">Marcar resuelto</button> ';
